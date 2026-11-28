@@ -52,7 +52,8 @@ jobs:
           set +e
           bubblewrap build --skipPwaValidation < /dev/null > build.log 2>&1
           codigo=$?
-          tail -n 80 build.log
+          grep -n -B2 -A25 "What went wrong" build.log || tail -n 80 build.log
+          grep -n -iE "error|licen" build.log | grep -v "^\s*at " | head -40
           ls -la
           [ $codigo -eq 0 ] || exit $codigo
           cp app-release-signed.apk ../AkumaClean.apk
