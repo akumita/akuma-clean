@@ -26,7 +26,7 @@
   "fallbackType": "customtabs",
   "features": {},
   "alphaDependencies": { "enabled": false },
-  "enableSiteSettingsShortcut": false,
+  "enableSiteSettingsShortcut": true,
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "fullScopeUrl": "https://akumita.github.io/akuma-clean/",
