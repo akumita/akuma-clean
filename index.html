@@ -4,100 +4,137 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Akuma Clean · Catálogo</title>
-  <meta name="description" content="Productos de limpieza, bazar y tecnología. Pedí por WhatsApp.">
+  <meta name="description" content="Productos de limpieza, bazar y tecnología. Pedí online.">
   <meta name="theme-color" content="#0b3b5c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono-192.png">
   <link rel="apple-touch-icon" href="iconos/icono-192.png">
   <meta property="og:title" content="Akuma Clean · Catálogo">
-  <meta property="og:description" content="Limpieza, bazar y tecnología. Pedí por WhatsApp.">
+  <meta property="og:description" content="Limpieza, bazar y tecnología. Pedí online.">
   <meta property="og:image" content="iconos/icono-512.png">
+  <script>
+    // Tema antes de pintar (evita parpadeo): guardado > preferencia del sistema
+    (function () { var t; try { t = localStorage.getItem('ak_tema'); } catch (e) {}
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
+      document.documentElement.dataset.tema = t; })();
+  </script>
   <style>
     :root {
-      --azul: #0b3b5c; --azul2: #12507c; --agua: #19b5c9; --agua-claro: #e3f7fa;
-      --texto: #1b2733; --suave: #607080; --borde: #e2e8ee; --fondo: #f5f8fa; --blanco: #fff;
-      --ok: #16a34a; --radio: 16px;
+      --azul: #0b3b5c; --azul2: #12507c; --agua: #19b5c9; --agua-claro: #e3f7fa; --acento: #0b3b5c;
+      --texto: #1b2733; --suave: #607080; --borde: #e2e8ee; --fondo: #f5f8fa; --card: #fff; --campo: #fff;
+      --ok: #16a34a; --radio: 16px; --sombra: 0 2px 12px rgba(0,0,0,.15);
+    }
+    [data-tema="oscuro"] {
+      --agua-claro: #12313f; --acento: #7fd9e6; --texto: #e6edf3; --suave: #9fb0c0; --borde: #243545;
+      --fondo: #0d1620; --card: #142231; --campo: #0f1b27; --sombra: 0 2px 12px rgba(0,0,0,.5);
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); -webkit-tap-highlight-color: transparent; }
-    button { font: inherit; cursor: pointer; }
-    input, textarea, select { font: inherit; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); -webkit-tap-highlight-color: transparent; transition: background .2s; }
+    button { font: inherit; cursor: pointer; color: inherit; }
+    input, textarea, select { font: inherit; color: var(--texto); }
+    a { color: var(--acento); }
     .envoltura { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
 
-    /* Cabecera */
-    header { background: linear-gradient(135deg, var(--azul), var(--azul2)); color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
-    .barra { display: flex; align-items: center; gap: 12px; height: 62px; }
-    .marca { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .5px; font-size: 19px; white-space: nowrap; }
-    .marca .gota { width: 34px; height: 34px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); background: var(--agua); display: grid; place-items: center; }
+    header { background: linear-gradient(135deg, var(--azul), var(--azul2)); color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: var(--sombra); }
+    .barra { display: flex; align-items: center; gap: 8px; height: 64px; }
+    .marca { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .5px; font-size: 19px; white-space: nowrap; min-width: 0; }
+    .marca .gota { width: 34px; height: 34px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); background: var(--agua); display: grid; place-items: center; flex: none; }
     .marca .gota span { transform: rotate(45deg); font-size: 15px; }
     .marca small { display: block; font-weight: 500; font-size: 11px; opacity: .8; letter-spacing: 0; }
+    .marca .logo { height: 46px; max-width: 150px; background: #fff; border-radius: 10px; padding: 3px 6px; object-fit: contain; }
     .flex1 { flex: 1; }
-    .btn-carrito { position: relative; background: #fff; color: var(--azul); border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 800; display: flex; gap: 6px; align-items: center; }
+    .ico-btn { background: rgba(255,255,255,.14); color: #fff; border: 0; border-radius: 999px; height: 40px; min-width: 40px; padding: 0 10px; font-size: 17px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
+    .ico-btn .txt { font-size: 14px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .btn-carrito { background: #fff; color: var(--azul); }
     .btn-carrito .n { background: var(--agua); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 7px; }
     .busqueda { padding: 0 0 12px; }
-    .busqueda input { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 16px; outline: none; }
+    .busqueda input { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 16px; outline: none; background: var(--campo); }
 
-    /* Franja de acciones */
-    .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
-    .accion { background: #fff; border: 1px solid var(--borde); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--azul); display: inline-flex; gap: 6px; align-items: center; }
-    .accion.verde { background: #e8f8ee; border-color: #bfe9cf; color: #11703a; }
+    .franja { margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; font-size: 14px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .franja.may { background: #fff7e0; color: #7a5300; border: 1px solid #f6dc8f; }
+    .franja.ok { background: #e8f8ee; color: #11703a; border: 1px solid #bfe9cf; }
+    [data-tema="oscuro"] .franja.may { background: #33280d; color: #f6d27a; border-color: #5a4613; }
+    [data-tema="oscuro"] .franja.ok { background: #10321f; color: #8fe0ad; border-color: #1d5734; }
+    .franja button { border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; background: rgba(0,0,0,.08); }
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0 6px; }
+    .accion { background: var(--card); border: 1px solid var(--borde); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--acento); display: inline-flex; gap: 6px; align-items: center; }
 
-    /* Categorías */
-    .cats { position: sticky; top: 62px; z-index: 10; background: var(--fondo); padding: 10px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .cats { position: sticky; top: 64px; z-index: 10; background: var(--fondo); padding: 10px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
     .cats::-webkit-scrollbar { display: none; }
-    .cat { flex: none; border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; color: var(--suave); }
+    .cat { flex: none; border: 1px solid var(--borde); background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; color: var(--suave); }
     .cat.on { background: var(--azul); border-color: var(--azul); color: #fff; }
 
-    /* Grilla */
     h2.seccion { font-size: 20px; margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
     h2.seccion small { font-size: 13px; color: var(--suave); font-weight: 500; }
     .grilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     @media (min-width: 640px) { .grilla { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 960px) { .grilla { grid-template-columns: repeat(4, 1fr); } }
-    .card { background: #fff; border-radius: var(--radio); overflow: hidden; border: 1px solid var(--borde); display: flex; flex-direction: column; }
+    .card { background: var(--card); border-radius: var(--radio); overflow: hidden; border: 1px solid var(--borde); display: flex; flex-direction: column; }
     .foto { aspect-ratio: 1; position: relative; background: var(--agua-claro); cursor: pointer; overflow: hidden; }
     .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--azul); text-align: center; padding: 10px; }
+    .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--acento); text-align: center; padding: 10px; }
     .ph .ico { font-size: 44px; }
     .ph .sello { font-size: 10px; font-weight: 900; letter-spacing: 2px; opacity: .55; }
+    .ph img.marca-agua { width: 55%; height: auto; opacity: .9; border-radius: 8px; }
     .info { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
     .nombre { font-weight: 700; font-size: 14px; line-height: 1.25; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .pres { font-size: 12px; color: var(--suave); }
     .pie { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; }
-    .precio { font-weight: 900; font-size: 18px; color: var(--azul); }
+    .precio { font-weight: 900; font-size: 18px; color: var(--acento); }
     .precio small { font-size: 11px; font-weight: 600; color: var(--suave); }
+    .precio .etq { display: block; font-size: 10px; font-weight: 800; color: #b7791f; letter-spacing: .5px; }
+    .precio s { display: block; font-size: 11px; color: var(--suave); font-weight: 500; }
     .mas { width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--agua); color: #fff; font-size: 22px; font-weight: 700; flex: none; }
     .stepper { display: flex; align-items: center; background: var(--agua-claro); border-radius: 12px; }
-    .stepper button { width: 32px; height: 36px; border: 0; background: none; font-size: 20px; color: var(--azul); font-weight: 800; }
+    .stepper button { width: 32px; height: 36px; border: 0; background: none; font-size: 20px; color: var(--acento); font-weight: 800; }
     .stepper span { min-width: 18px; text-align: center; font-weight: 800; }
     .vacio { text-align: center; color: var(--suave); padding: 50px 0; }
 
-    /* Paneles */
-    .velo { position: fixed; inset: 0; background: rgba(10,25,40,.5); z-index: 30; display: none; }
+    .velo { position: fixed; inset: 0; background: rgba(5,15,25,.55); z-index: 30; display: none; }
     .velo.on { display: block; }
-    .panel { position: fixed; z-index: 40; background: #fff; transition: transform .22s ease; display: flex; flex-direction: column; }
-    .carrito { top: 0; right: 0; height: 100%; width: 100%; max-width: 420px; transform: translateX(100%); }
-    .carrito.on { transform: none; }
+    .panel { position: fixed; z-index: 40; background: var(--card); color: var(--texto); transition: transform .22s ease, opacity .22s; display: flex; flex-direction: column; }
+    .lateral { top: 0; right: 0; height: 100%; width: 100%; max-width: 440px; transform: translateX(100%); }
+    .lateral.on { transform: none; }
     .ficha { left: 50%; bottom: 0; width: 100%; max-width: 560px; max-height: 92vh; border-radius: 20px 20px 0 0; transform: translate(-50%, 105%); overflow-y: auto; }
     .ficha.on { transform: translate(-50%, 0); }
     @media (min-width: 640px) { .ficha { top: 50%; bottom: auto; border-radius: 20px; transform: translate(-50%, -50%) scale(.96); opacity: 0; pointer-events: none; } .ficha.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; } }
     .panel-cab { display: flex; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--borde); gap: 10px; }
     .panel-cab h3 { margin: 0; flex: 1; font-size: 18px; }
     .cerrar { border: 0; background: var(--fondo); width: 36px; height: 36px; border-radius: 50%; font-size: 20px; }
-    .panel-cuerpo { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .panel-cuerpo { padding: 16px 18px 28px; overflow-y: auto; flex: 1; }
     .linea { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde); }
     .linea .t { flex: 1; font-size: 14px; font-weight: 600; }
     .linea .t small { display: block; color: var(--suave); font-weight: 500; }
     .total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; font-size: 15px; }
-    .total b { font-size: 24px; color: var(--azul); }
-    .campo { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 16px; background: #fff; }
+    .total b { font-size: 24px; color: var(--acento); }
+    .campo { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 16px; background: var(--campo); }
+    label.lbl { display: block; font-size: 12px; font-weight: 700; color: var(--suave); margin-top: 12px; }
     .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    .opcion { border: 1.5px solid var(--borde); border-radius: 12px; padding: 10px; font-size: 13px; text-align: center; background: #fff; font-weight: 600; }
-    .opcion.on { border-color: var(--agua); background: var(--agua-claro); color: var(--azul); }
-    .btn-wa { width: 100%; border: 0; border-radius: 14px; padding: 15px; background: #16a34a; color: #fff; font-weight: 800; font-size: 16px; margin-top: 14px; display: flex; gap: 8px; align-items: center; justify-content: center; }
-    .btn-wa:disabled { opacity: .6; }
+    .opcion { border: 1.5px solid var(--borde); border-radius: 12px; padding: 10px; font-size: 13px; text-align: center; background: var(--campo); font-weight: 600; }
+    .opcion.on { border-color: var(--agua); background: var(--agua-claro); color: var(--acento); }
+    .btn { width: 100%; border: 0; border-radius: 14px; padding: 14px; font-weight: 800; font-size: 16px; margin-top: 14px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+    .btn:disabled { opacity: .6; }
+    .btn.prim { background: var(--azul); color: #fff; }
+    [data-tema="oscuro"] .btn.prim { background: #1d6a9e; }
+    .btn.verde { background: #16a34a; color: #fff; }
+    .btn.sec { background: var(--fondo); color: var(--acento); border: 1px solid var(--borde); }
+    .enlace { background: none; border: 0; color: var(--acento); font-weight: 700; padding: 6px 0; text-decoration: underline; }
     .nota { font-size: 12px; color: var(--suave); text-align: center; margin-top: 8px; }
+    .error { color: #dc2626; font-size: 14px; margin-top: 8px; min-height: 1em; }
+    .tabs { display: flex; background: var(--fondo); border-radius: 12px; padding: 4px; gap: 4px; }
+    .tabs button { flex: 1; border: 0; background: none; border-radius: 9px; padding: 9px; font-weight: 700; color: var(--suave); }
+    .tabs button.on { background: var(--card); color: var(--acento); box-shadow: 0 1px 4px rgba(0,0,0,.1); }
+    .separador { display: flex; align-items: center; gap: 10px; color: var(--suave); font-size: 13px; margin: 16px 0 4px; }
+    .separador::before, .separador::after { content: ''; flex: 1; height: 1px; background: var(--borde); }
+    #botonGoogle { display: flex; justify-content: center; margin-top: 10px; min-height: 44px; }
+    .badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .b-nuevo { background: #dbeafe; color: #1e40af; } .b-preparacion { background: #fef3c7; color: #92400e; } .b-listo { background: #ede9fe; color: #5b21b6; }
+    .b-encamino { background: #cffafe; color: #155e75; } .b-entregado { background: #dcfce7; color: #166534; } .b-cancelado { background: #fee2e2; color: #991b1b; }
+    .pedido { border: 1px solid var(--borde); border-radius: 14px; padding: 12px; margin-top: 10px; }
+    .pedido .fila { display: flex; gap: 8px; align-items: center; }
+    .pedido ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; color: var(--suave); }
+    .tarjeta { border: 1px solid var(--borde); border-radius: 14px; padding: 14px; margin-top: 12px; }
     .ficha .foto { aspect-ratio: 4/3; }
     .ficha .ph .ico { font-size: 70px; }
     .ficha-cuerpo { padding: 16px 18px 22px; }
@@ -106,25 +143,32 @@
     .fila-botones { display: flex; gap: 8px; margin-top: 14px; }
     .fila-botones button { flex: 1; border-radius: 14px; padding: 13px; font-weight: 800; border: 0; }
     .b-prim { background: var(--azul); color: #fff; }
-    .b-sec { background: var(--fondo); color: var(--azul); }
-    .aviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--texto); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .b-sec { background: var(--fondo); color: var(--acento); }
+    .aviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1b2733; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
     .aviso.on { opacity: 1; }
     footer { text-align: center; color: var(--suave); font-size: 13px; padding: 40px 16px 60px; }
-    footer a { color: var(--azul); font-weight: 700; }
+    footer a { font-weight: 700; }
 
-    /* Versión para imprimir / PDF */
+    /* Documento imprimible (catálogo PDF o pre-remito) */
     #impresion { display: none; }
+    .doc { color: #111; background: #fff; font-size: 12px; }
+    .doc .cab { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0b3b5c; padding-bottom: 10px; gap: 12px; }
+    .doc .cab img { max-height: 70px; max-width: 200px; }
+    .doc h1 { margin: 0; font-size: 20px; color: #0b3b5c; }
+    .doc h2 { font-size: 13px; margin: 14px 0 4px; border-bottom: 2px solid #0b3b5c; color: #0b3b5c; }
+    .doc table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+    .doc th { text-align: left; background: #eef3f6; font-size: 11px; padding: 5px; }
+    .doc td { padding: 4px 5px; border-bottom: 1px solid #ddd; }
+    .doc .r { text-align: right; white-space: nowrap; }
+    .doc .tot td { font-weight: 800; font-size: 14px; border: 0; }
+    .doc .cols { columns: 2; column-gap: 24px; }
+    .doc .bloque { break-inside: avoid; }
+    .doc .legal { margin-top: 18px; color: #666; font-size: 11px; text-align: center; }
+    .vista-doc { background: #fff; border-radius: 12px; padding: 16px; margin-top: 4px; overflow-x: auto; }
     @media print {
-      header, .acciones, .cats, #catalogo, footer, .velo, .panel, .aviso { display: none !important; }
+      header, .acciones, .cats, #catalogo, footer, .velo, .panel, .aviso, #franja { display: none !important; }
       body { background: #fff; }
-      #impresion { display: block; font-size: 11px; }
-      #impresion h1 { margin: 0; font-size: 22px; }
-      #impresion h2 { font-size: 13px; margin: 14px 0 4px; border-bottom: 2px solid #0b3b5c; color: #0b3b5c; break-after: avoid; }
-      #impresion table { width: 100%; border-collapse: collapse; }
-      #impresion td { padding: 3px 4px; border-bottom: 1px solid #ddd; }
-      #impresion td.r { text-align: right; font-weight: 700; white-space: nowrap; }
-      #impresion .cols { columns: 2; column-gap: 24px; }
-      #impresion .bloque { break-inside: avoid; }
+      #impresion { display: block; }
     }
   </style>
 </head>
@@ -132,18 +176,21 @@
   <header>
     <div class="envoltura">
       <div class="barra">
-        <div class="marca"><div class="gota"><span>✨</span></div><div>AKUMA CLEAN<small id="lema"></small></div></div>
+        <div class="marca" id="marca"><div class="gota"><span>✨</span></div><div>AKUMA CLEAN<small id="lema"></small></div></div>
         <div class="flex1"></div>
-        <button class="btn-carrito" id="bCarrito" aria-label="Ver pedido">🛒 <span class="n" id="nCarrito">0</span></button>
+        <button class="ico-btn" id="bTema" aria-label="Cambiar a modo oscuro" title="Claro / oscuro">🌙</button>
+        <button class="ico-btn" id="bCuenta" aria-label="Mi cuenta">👤<span class="txt" id="txtCuenta">Ingresar</span></button>
+        <button class="ico-btn btn-carrito" id="bCarrito" aria-label="Ver pedido">🛒 <span class="n" id="nCarrito">0</span></button>
       </div>
       <div class="busqueda"><input id="q" type="search" placeholder="Buscar: lavandina, termo, ventilador…" autocomplete="off"></div>
     </div>
   </header>
 
   <main class="envoltura">
+    <div id="franja"></div>
     <div class="acciones">
-      <button class="accion verde" id="bCompartir">📲 Compartir catálogo</button>
-      <button class="accion" id="bPdf">📄 Descargar PDF</button>
+      <button class="accion" id="bCompartir">📲 Compartir catálogo</button>
+      <button class="accion" id="bPdf">📄 Catálogo en PDF</button>
       <button class="accion" id="bInstalar" hidden>⬇️ Instalar app</button>
     </div>
     <nav class="cats" id="cats"></nav>
@@ -151,21 +198,21 @@
   </main>
 
   <footer>
-    <div>Pedidos y consultas: <a id="lWa" target="_blank" rel="noopener"></a></div>
+    <div>Consultas: <a id="lWa" target="_blank" rel="noopener"></a></div>
     <div style="margin-top:6px">Precios sujetos a stock · <span id="actualizado"></span></div>
   </footer>
 
   <section id="impresion"></section>
-
   <div class="velo" id="velo"></div>
-
-  <aside class="panel carrito" id="carrito" aria-label="Tu pedido">
+  <aside class="panel lateral" id="carrito" aria-label="Tu pedido">
     <div class="panel-cab"><h3>Tu pedido</h3><button class="cerrar" data-cerrar>×</button></div>
     <div class="panel-cuerpo" id="carritoCuerpo"></div>
   </aside>
-
-  <section class="panel ficha" id="ficha" aria-label="Producto"></section>
-
+  <aside class="panel lateral" id="cuenta" aria-label="Mi cuenta">
+    <div class="panel-cab"><h3 id="cuentaTitulo">Mi cuenta</h3><button class="cerrar" data-cerrar>×</button></div>
+    <div class="panel-cuerpo" id="cuentaCuerpo"></div>
+  </aside>
+  <section class="panel ficha" id="ficha" aria-label="Detalle"></section>
   <div class="aviso" id="aviso"></div>
 
   <script src="config.js"></script>
@@ -175,9 +222,9 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = n => new Intl.NumberFormat(A.locale, { style: 'currency', currency: A.moneda, maximumFractionDigits: 0 }).format(n || 0);
-  const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  const LS = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
-  // Categorías: nombre visible, ícono y orden
+  // ---------- Categorías y nombres ----------
   const CATS = {
     'PRODUCTOS DE LIMPIEZA': ['Limpieza', '🧴'], 'LIMPIEZA': ['Limpieza', '🧴'], 'GRANEL': ['A granel', '♻️'],
     'BAZAR': ['Bazar', '🧉'], 'ELECTRODOMESTICOS': ['Electrodomésticos', '🔌'], 'ELECTRONICA': ['Tecnología', '📺'],
@@ -186,6 +233,10 @@
   const ORDEN = ['Limpieza', 'A granel', 'Bazar', 'Electrodomésticos', 'Tecnología', 'Herramientas', 'Perfumes', 'Servicios digitales'];
   const MARCAS = ['Stanley', 'JBL', 'Oryx', 'Daewoo', 'Himpa', 'Legatus', 'Kingstar', 'Bigstar', 'Xades', 'Android', 'Alaxe', 'Seis',
     'Quencher', 'Downy', 'PS3', 'Sony', 'Bluetooth', 'RGB', 'USB', 'HDMI', 'LED', 'TV', '4K', 'MP3', 'T9', 'GameStick', 'M15', 'PRO', 'Mega Express', 'Camun', 'Higienol', 'Papilo', 'AK47', 'HBL', 'OM'];
+  const TILDES = { jabon: 'jabón', liquido: 'líquido', termico: 'térmico', portatil: 'portátil', electrica: 'eléctrica', musica: 'música',
+    dias: 'días', alimentacion: 'alimentación', bebes: 'bebés', metalicas: 'metálicas', mastil: 'mástil', camara: 'cámara', lampara: 'lámpara',
+    monopatin: 'monopatín', arabes: 'árabes', automatico: 'automático', estereo: 'estéreo', frio: 'frío', comprensor: 'compresor',
+    humificador: 'humidificador', '62o': '620', acaroina: 'acaroína', 'f.silvestre': 'flores silvestres', 'acondicionado,humidificador': 'acondicionado, humidificador' };
 
   function nombreLindo(n) {
     let s = String(n || '')
@@ -196,67 +247,92 @@
     MARCAS.forEach(m => { s = s.replace(new RegExp('(^|[^a-záéíóúñ0-9])' + m.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-záéíóúñ0-9])', 'g'), '$1' + m); });
     s = s.replace(/(\d)\s?litros\b/g, '$1 L');
     s = s.replace(/(\d)\s?(lt|l|ml|gb|w|v|kg)\b/gi, (m, d, u) => d + ' ' + ({ lt: 'L', l: 'L', ml: 'ml', gb: 'GB', w: 'W', v: 'V', kg: 'kg' })[u.toLowerCase()]);
-    s = s.replace(/(\d{2,})\s?k\b/gi, '$1 kg');          // 40k → 40 kg (pero 4K de TV queda igual)
+    s = s.replace(/(\d{2,})\s?k\b/gi, '$1 kg');
     Object.keys(TILDES).forEach(w => { s = s.replace(new RegExp('(^|[^a-záéíóúñ])' + w + '(?![a-záéíóúñ])', 'g'), '$1' + TILDES[w]); });
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  const TILDES = { jabon: 'jabón', liquido: 'líquido', termico: 'térmico', portatil: 'portátil', electrica: 'eléctrica', musica: 'música',
-    dias: 'días', alimentacion: 'alimentación', bebes: 'bebés', metalicas: 'metálicas', mastil: 'mástil', camara: 'cámara', lampara: 'lámpara',
-    monopatin: 'monopatín', arabes: 'árabes', automatico: 'automático', estereo: 'estéreo', frio: 'frío', comprensor: 'compresor',
-    humificador: 'humidificador', '62o': '620', acaroina: 'acaroína', 'f.silvestre': 'flores silvestres', 'acondicionado,humidificador': 'acondicionado, humidificador' };
 
   function presentacion(p) {
     if (p.granel) return 'Precio por litro · traé tu envase';
     if (p.cat === 'Limpieza' && /(^|[^\d,.])5\s?(l|lt|litros)\b/i.test(p.presRaw + ' ' + p.nombreRaw)) {
-      p.nombre = p.nombre.replace(/\s*\b5\s?(L|litros)\b/i, '').trim();   // no repetir "5 L" en el nombre
+      p.nombre = p.nombre.replace(/\s*\b5\s?(L|litros)\b/i, '').trim();
       return 'Bidón de 5 litros';
     }
     return p.presRaw || '';
   }
 
-  const S = { productos: [], cat: '', q: '', carrito: LS.get('ak_carrito', {}), form: LS.get('ak_form', {}), entrega: 'RETIRO', actualizado: '' };
+  // ---------- Estado ----------
+  const S = {
+    productos: [], cat: '', q: '', carrito: LS.get('ak_carrito', {}), form: LS.get('ak_form', {}), entrega: 'RETIRO',
+    actualizado: '', mayorista: false, logo: LS.get('ak_logo', ''),
+    sesion: LS.get('ak_sesion', ''), perfil: null, vistaCuenta: 'ingresar', emailPend: '', pedidos: null, despuesDeIngresar: null,
+  };
+  const hayApi = () => !!A.api && S.v2;   // cuentas y pedidos al panel: requieren el conector v2
+
+  async function api(accion, datos) {
+    const r = await fetch(A.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(Object.assign({ accion, sesion: S.sesion || undefined }, datos || {})) });
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.error === 'SESION_CLIENTE') { cerrarSesionLocal(); throw new Error('Tu sesión venció. Ingresá de nuevo.'); }
+      throw new Error(j.error);
+    }
+    return j.data;
+  }
 
   function normalizar(lista) {
     return lista.map(r => {
-      const p = Array.isArray(r) ? { codigo: r[0], nombre: r[1], categoria: r[2], presentacion: r[3], unidad: r[4], precio: r[5], foto: r[6] || '' } : r;
+      const p = Array.isArray(r) ? { codigo: r[0], nombre: r[1], categoria: r[2], presentacion: r[3], unidad: r[4], precio: r[5], foto: r[6] || '', precioMay: r[7], minMay: r[8] } : r;
       const cat = CATS[String(p.categoria).toUpperCase()] || [String(p.categoria || 'Otros').toLowerCase().replace(/^./, c => c.toUpperCase()), '🛍️'];
-      const o = { codigo: String(p.codigo), nombreRaw: p.nombre, presRaw: p.presentacion || '', cat: cat[0], ico: cat[1], precio: Number(p.precio) || 0, foto: p.foto || '' };
+      const o = { codigo: String(p.codigo), nombreRaw: p.nombre, presRaw: p.presentacion || '', cat: cat[0], ico: cat[1],
+        precioMin: Number(p.precio) || 0, precioMay: Number(p.precioMay) || 0, minMay: Number(p.minMay) || 0, foto: p.foto || '' };
       o.granel = o.cat === 'A granel';
       o.nombre = nombreLindo(p.nombre);
       o.pres = presentacion(o);
       o.buscar = (o.nombre + ' ' + o.cat + ' ' + o.pres).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
       return o;
-    }).filter(p => p.precio > 0);
+    }).filter(p => p.precioMin > 0);
   }
+  const precio = p => (S.mayorista && p.precioMay > 0 ? p.precioMay : p.precioMin);
 
   async function cargar() {
     let datos = null;
     if (A.api) {
-      try {
-        const r = await fetch(A.api + '?accion=catalogo', { cache: 'no-store' });
-        const j = await r.json();
-        if (j.ok) datos = j.data;
-      } catch (e) { console.warn('Conector no disponible, uso la copia', e); }
+      try { datos = hayApi() && S.sesion ? await api('catalogo') : await (await fetch(A.api + '?accion=catalogo', { cache: 'no-store' })).json().then(j => j.ok ? j.data : null); }
+      catch (e) { console.warn('Conector no disponible, uso la copia', e); }
     }
     if (!datos) datos = await (await fetch('datos/catalogo.json', { cache: 'no-cache' })).json();
     S.productos = normalizar(datos.productos);
+    S.mayorista = !!datos.mayorista;
+    if (S.perfil && S.mayorista) S.perfil.mayorista = 'aprobado';
     S.actualizado = datos.actualizado;
-    // Quitar del carrito lo que ya no existe
+    if (datos.logo) { S.logo = datos.logo; LS.set('ak_logo', datos.logo); }
+    pintarLogo();
     Object.keys(S.carrito).forEach(c => { if (!S.productos.some(p => p.codigo === c)) delete S.carrito[c]; });
     render();
     abrirDesdeEnlace();
   }
 
-  // ---------- Render ----------
+  function pintarLogo() {
+    if (!S.logo) return;
+    $('#marca').innerHTML = `<img class="logo" src="${esc(S.logo)}" alt="Akuma Clean" onerror="this.remove()">`;
+  }
+
+  // ---------- Render catálogo ----------
   function categorias() {
-    const presentes = [...new Set(S.productos.map(p => p.cat))];
-    return presentes.sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
+    return [...new Set(S.productos.map(p => p.cat))].sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
   }
 
   function fotoHtml(p) {
-    return p.foto
-      ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span class=ico>${p.ico}</span><span class=sello>AKUMA CLEAN</span>'}))">`
+    const ph = S.logo ? `<div class="ph"><span class="ico">${p.ico}</span><img class="marca-agua" src="${esc(S.logo)}" alt=""></div>`
       : `<div class="ph"><span class="ico">${p.ico}</span><span class="sello">AKUMA CLEAN</span></div>`;
+    return p.foto ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.outerHTML=this.dataset.ph" data-ph="${esc(ph)}">` : ph;
+  }
+
+  function precioHtml(p, grande) {
+    const may = S.mayorista && p.precioMay > 0;
+    return `<div class="precio">${may ? '<span class="etq">MAYORISTA</span>' : ''}${fmt(precio(p))}${p.granel ? '<small> /L</small>' : ''}
+      ${may && p.precioMay < p.precioMin ? `<s>${fmt(p.precioMin)}</s>` : ''}${may && p.minMay && grande ? `<small> · mín. ${p.minMay}</small>` : ''}</div>`;
   }
 
   function botonCantidad(p) {
@@ -266,27 +342,33 @@
   }
 
   function cardHtml(p) {
-    return `<article class="card" id="p-${esc(p.codigo)}">
-      <div class="foto" data-ver="${esc(p.codigo)}">${fotoHtml(p)}</div>
-      <div class="info">
-        <div class="nombre" data-ver="${esc(p.codigo)}">${esc(p.nombre)}</div>
+    return `<article class="card"><div class="foto" data-ver="${esc(p.codigo)}">${fotoHtml(p)}</div>
+      <div class="info"><div class="nombre" data-ver="${esc(p.codigo)}">${esc(p.nombre)}</div>
         ${p.pres ? `<div class="pres">${esc(p.pres)}</div>` : ''}
-        <div class="pie"><div class="precio">${fmt(p.precio)}${p.granel ? '<small> /L</small>' : ''}</div><span data-slot="${esc(p.codigo)}">${botonCantidad(p)}</span></div>
-      </div></article>`;
+        <div class="pie">${precioHtml(p)}<span data-slot="${esc(p.codigo)}">${botonCantidad(p)}</span></div></div></article>`;
+  }
+
+  function renderFranja() {
+    let h = '';
+    if (hayApi() && S.perfil) {
+      if (S.mayorista) h = `<div class="franja ok">✅ Estás viendo <b>precios mayoristas</b>.</div>`;
+      else if (S.perfil.mayorista === 'pendiente') h = `<div class="franja may">⏳ Tu solicitud de precios mayoristas está en revisión. Te avisamos por email.</div>`;
+    } else if (hayApi()) {
+      h = `<div class="franja may">🏪 ¿Tenés comercio? <b>Creá tu cuenta</b> y pedí acceso a precios mayoristas. <button data-abrir-cuenta="registro">Crear cuenta</button></div>`;
+    }
+    $('#franja').innerHTML = h;
   }
 
   function render() {
     $('#cats').innerHTML = ['', ...categorias()].map(c => `<button class="cat ${S.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${c || 'Todo'}</button>`).join('');
     const q = S.q.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const lista = S.productos.filter(p => (!S.cat || p.cat === S.cat) && (!q || q.split(/\s+/).every(t => p.buscar.includes(t))));
-    if (!lista.length) { $('#catalogo').innerHTML = '<p class="vacio">No encontramos productos con esa búsqueda.<br>Escribinos y te ayudamos.</p>'; }
-    else {
-      $('#catalogo').innerHTML = categorias().filter(c => lista.some(p => p.cat === c)).map(c => {
+    $('#catalogo').innerHTML = !lista.length ? '<p class="vacio">No encontramos productos con esa búsqueda.<br>Escribinos y te ayudamos.</p>'
+      : categorias().filter(c => lista.some(p => p.cat === c)).map(c => {
         const items = lista.filter(p => p.cat === c);
         return `<h2 class="seccion">${items[0].ico} ${esc(c)} <small>${items.length}</small></h2><div class="grilla">${items.map(cardHtml).join('')}</div>`;
       }).join('');
-    }
-    renderContador();
+    renderContador(); renderFranja();
     $('#actualizado').textContent = S.actualizado ? 'Actualizado ' + S.actualizado : '';
   }
 
@@ -294,13 +376,9 @@
     const p = S.productos.find(x => x.codigo === codigo);
     document.querySelectorAll(`[data-slot="${CSS.escape(codigo)}"]`).forEach(el => { el.innerHTML = botonCantidad(p); });
   }
+  function renderContador() { $('#nCarrito').textContent = Object.values(S.carrito).reduce((s, x) => s + x, 0); }
 
-  function renderContador() {
-    const n = Object.values(S.carrito).reduce((s, x) => s + x, 0);
-    $('#nCarrito').textContent = n;
-  }
-
-  // ---------- Carrito ----------
+  // ---------- Carrito y pedido ----------
   function cambiar(codigo, d) {
     const n = Math.max(0, (S.carrito[codigo] || 0) + d);
     if (n) S.carrito[codigo] = n; else delete S.carrito[codigo];
@@ -317,23 +395,30 @@
 
   function renderCarrito() {
     const ls = lineas();
-    const total = ls.reduce((s, l) => s + l.p.precio * l.n, 0);
+    const total = ls.reduce((s, l) => s + precio(l.p) * l.n, 0);
     const f = S.form;
+    const perfil = S.perfil || {};
+    const pideLogin = hayApi() && !S.sesion;
     $('#carritoCuerpo').innerHTML = !ls.length
       ? '<p class="vacio">Tu pedido está vacío.<br>Tocá el <b>+</b> en los productos.</p>'
-      : `${ls.map(l => `<div class="linea"><div class="t">${esc(l.p.nombre)}<small>${fmt(l.p.precio)}${l.p.granel ? ' por litro' : ''}</small></div>
-          <div class="stepper"><button data-menos="${esc(l.p.codigo)}">−</button><span>${l.n}</span><button data-mas="${esc(l.p.codigo)}">+</button></div></div>`).join('')}
-        <div class="total"><span>Total estimado</span><b>${fmt(total)}</b></div>
-        <input class="campo" id="fNombre" placeholder="Tu nombre *" value="${esc(f.nombre)}" autocomplete="name">
-        <input class="campo" id="fTel" placeholder="Tu teléfono (opcional)" value="${esc(f.telefono)}" inputmode="tel" autocomplete="tel">
-        <div class="opciones">
-          <button class="opcion ${S.entrega === 'RETIRO' ? 'on' : ''}" data-entrega="RETIRO">🏠 Retiro</button>
-          <button class="opcion ${S.entrega === 'ENVIO' ? 'on' : ''}" data-entrega="ENVIO">🚚 Envío</button>
-        </div>
-        ${S.entrega === 'ENVIO' ? `<input class="campo" id="fDir" placeholder="Dirección o localidad para el envío" value="${esc(f.direccion)}" autocomplete="street-address">` : ''}
-        <textarea class="campo" id="fNotas" rows="2" placeholder="Comentarios (fragancia, color, horario…)">${esc(f.notas)}</textarea>
-        <button class="btn-wa" id="bEnviar">💬 Enviar pedido por WhatsApp</button>
-        <p class="nota">No se cobra nada ahora: te respondemos para confirmar stock, pago y entrega.</p>`;
+      : `${ls.map(l => {
+          const avisoMin = S.mayorista && l.p.minMay && l.n < l.p.minMay ? `<small style="color:#b7791f">Mínimo mayorista: ${l.p.minMay}</small>` : '';
+          return `<div class="linea"><div class="t">${esc(l.p.nombre)}<small>${fmt(precio(l.p))}${l.p.granel ? ' por litro' : ''}</small>${avisoMin}</div>
+            <div class="stepper"><button data-menos="${esc(l.p.codigo)}">−</button><span>${l.n}</span><button data-mas="${esc(l.p.codigo)}">+</button></div></div>`;
+        }).join('')}
+        <div class="total"><span>Total ${S.mayorista ? 'mayorista' : 'estimado'}</span><b>${fmt(total)}</b></div>
+        ${pideLogin ? `<div class="tarjeta"><b>Ingresá para enviar tu pedido</b><p class="nota" style="text-align:left">Así queda guardado en tu historial, recibís tu pre-remito y lo preparamos enseguida.</p>
+            <button class="btn prim" data-abrir-cuenta="ingresar">Ingresar o crear cuenta</button></div>`
+        : `${hayApi() ? `<div class="nota" style="text-align:left">Pedido a nombre de <b>${esc(perfil.nombre || '')}</b></div>` : `<input class="campo" id="fNombre" placeholder="Tu nombre *" value="${esc(f.nombre)}" autocomplete="name">`}
+          <input class="campo" id="fTel" placeholder="Teléfono de contacto" value="${esc(f.telefono || perfil.telefono || '')}" inputmode="tel" autocomplete="tel">
+          <div class="opciones">
+            <button class="opcion ${S.entrega === 'RETIRO' ? 'on' : ''}" data-entrega="RETIRO">🏠 Retiro</button>
+            <button class="opcion ${S.entrega === 'ENVIO' ? 'on' : ''}" data-entrega="ENVIO">🚚 Envío</button>
+          </div>
+          ${S.entrega === 'ENVIO' ? `<input class="campo" id="fDir" placeholder="Dirección y localidad para el envío" value="${esc(f.direccion || [perfil.direccion, perfil.localidad].filter(Boolean).join(', '))}" autocomplete="street-address">` : ''}
+          <textarea class="campo" id="fNotas" rows="2" placeholder="Comentarios (fragancia, color, horario…)">${esc(f.notas)}</textarea>
+          <button class="btn verde" id="bEnviar">${hayApi() ? '✅ Confirmar pedido' : '💬 Enviar pedido por WhatsApp'}</button>
+          <p class="nota">No se cobra nada ahora: te confirmamos stock, pago y entrega.</p>`}`;
     ['fNombre:nombre', 'fTel:telefono', 'fDir:direccion', 'fNotas:notas'].forEach(par => {
       const [id, k] = par.split(':');
       const el = document.getElementById(id);
@@ -345,33 +430,239 @@
 
   async function enviarPedido() {
     const ls = lineas();
-    if (!S.form.nombre || !S.form.nombre.trim()) { aviso('Escribí tu nombre'); $('#fNombre').focus(); return; }
-    if (S.entrega === 'ENVIO' && !(S.form.direccion || '').trim()) { aviso('Escribí la dirección del envío'); $('#fDir').focus(); return; }
-    const total = ls.reduce((s, l) => s + l.p.precio * l.n, 0);
-    // La ventana de WhatsApp se abre en el mismo toque (si no, el navegador la bloquea)
-    const ventana = window.open('', '_blank');
-    let numero = '';
-    if (A.api) {
-      $('#bEnviar').disabled = true;
-      try {
-        const r = await fetch(A.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
-          accion: 'pedido', pedido: { nombre: S.form.nombre, telefono: S.form.telefono, entrega: S.entrega, direccion: S.form.direccion, notas: S.form.notas,
-            items: ls.map(l => ({ codigo: l.p.codigo, cantidad: l.n })) } }) });
-        const j = await r.json();
-        if (j.ok) numero = j.data.id;
-      } catch (e) { console.warn('No se pudo registrar el pedido en la planilla; se envía igual por WhatsApp', e); }
-      $('#bEnviar').disabled = false;
+    const f = S.form;
+    const dir = f.direccion || [S.perfil && S.perfil.direccion, S.perfil && S.perfil.localidad].filter(Boolean).join(', ');
+    if (S.entrega === 'ENVIO' && !dir.trim()) { aviso('Escribí la dirección del envío'); $('#fDir') && $('#fDir').focus(); return; }
+    if (!hayApi()) return pedidoSoloWhatsApp(ls);
+    const b = $('#bEnviar'); b.disabled = true; b.textContent = 'Enviando…';
+    try {
+      const r = await api('pedido', { pedido: { entrega: S.entrega, direccion: dir, telefono: f.telefono || (S.perfil && S.perfil.telefono), notas: f.notas,
+        items: ls.map(l => ({ codigo: l.p.codigo, cantidad: l.n })) } });
+      const pedido = { numero: r.numero, fecha: r.fecha, estado: 'nuevo', total: r.total, tipoPrecio: S.mayorista ? 'mayorista' : 'minorista',
+        notas: (S.entrega === 'ENVIO' ? 'Envío a: ' + dir : 'Retira en el local') + (f.notas ? ' · ' + f.notas : ''),
+        items: ls.map(l => ({ nombre: l.p.nombre, presentacion: l.p.pres, cantidad: l.n, precio: precio(l.p) })) };
+      S.carrito = {}; LS.set('ak_carrito', S.carrito); S.form.notas = ''; LS.set('ak_form', S.form); S.pedidos = null;
+      render(); cerrarTodo();
+      mostrarConfirmacion(pedido);
+    } catch (e) { aviso(e.message); b.disabled = false; b.textContent = '✅ Confirmar pedido'; }
+  }
+
+  function mostrarConfirmacion(p) {
+    const fi = $('#ficha');
+    fi.dataset.codigo = '';
+    fi.innerHTML = `<div class="panel-cab"><h3>¡Pedido recibido!</h3><button class="cerrar" data-cerrar>×</button></div>
+      <div class="ficha-cuerpo" style="text-align:center">
+        <div style="font-size:56px">✅</div>
+        <h3>Pedido N° ${esc(p.numero)}</h3>
+        <p style="color:var(--suave)">Total ${fmt(p.total)}. Ya lo tenemos y lo empezamos a preparar. Te avisamos cuando esté listo.</p>
+        <button class="btn prim" data-preremito='${esc(JSON.stringify(p))}'>🧾 Ver pre-remito</button>
+        <button class="btn sec" data-wa-pedido="${esc(p.numero)}">💬 Avisar por WhatsApp</button>
+        <button class="enlace" data-abrir-cuenta="pedidos">Ver mis pedidos</button>
+      </div>`;
+    abrir(fi);
+  }
+
+  function pedidoSoloWhatsApp(ls) {
+    const f = S.form;
+    if (!f.nombre || !f.nombre.trim()) { aviso('Escribí tu nombre'); return; }
+    const total = ls.reduce((s, l) => s + precio(l.p) * l.n, 0);
+    const msg = `Hola ${A.negocio}! Quiero hacer este pedido:\n\n` +
+      ls.map(l => `• ${l.n} × ${l.p.nombre}${l.p.granel ? ' (litros a granel)' : l.p.pres ? ' (' + l.p.pres.toLowerCase() + ')' : ''} — ${fmt(precio(l.p) * l.n)}`).join('\n') +
+      `\n\n*Total estimado: ${fmt(total)}*\nEntrega: ${S.entrega === 'ENVIO' ? 'Envío a ' + f.direccion : 'Retiro'}\nNombre: ${f.nombre}` +
+      `${f.telefono ? '\nTeléfono: ' + f.telefono : ''}${f.notas ? '\nComentarios: ' + f.notas : ''}`;
+    window.open('https://wa.me/' + A.whatsapp + '?text=' + encodeURIComponent(msg), '_blank');
+    S.carrito = {}; LS.set('ak_carrito', S.carrito); render(); cerrarTodo();
+  }
+
+  // ---------- Pre-remito ----------
+  function preRemitoHtml(p) {
+    const fecha = p.fecha ? new Date(p.fecha).toLocaleString(A.locale, { dateStyle: 'short', timeStyle: 'short' }) : '';
+    const perfil = S.perfil || {};
+    const items = p.items || [];
+    const sub = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+    return `<div class="doc">
+      <div class="cab"><div>${S.logo ? `<img src="${esc(S.logo)}" alt="Akuma Clean">` : '<h1>AKUMA CLEAN</h1>'}<div>${esc(A.lema)} · ${esc(A.telefonoVisible)}</div></div>
+        <div style="text-align:right"><b style="font-size:16px">PRE-REMITO</b><div>Pedido N° <b>${esc(p.numero)}</b></div><div>${esc(fecha)}</div></div></div>
+      <table style="margin-top:10px"><tr><td><b>Cliente:</b> ${esc(perfil.nombre || '')}</td><td><b>Email:</b> ${esc(perfil.email || '')}</td></tr>
+        <tr><td><b>Teléfono:</b> ${esc(perfil.telefono || '')}</td><td><b>Precios:</b> ${p.tipoPrecio === 'mayorista' ? 'Mayorista' : 'Minorista'}</td></tr>
+        <tr><td colspan="2"><b>Entrega:</b> ${esc(p.notas || '')}</td></tr></table>
+      <table><thead><tr><th class="r">Cant.</th><th>Producto</th><th class="r">Precio</th><th class="r">Subtotal</th></tr></thead><tbody>
+        ${items.map(i => `<tr><td class="r">${esc(i.cantidad)}</td><td>${esc(nombreLindo(i.nombre))}${i.presentacion ? ' <span style="color:#777">· ' + esc(i.presentacion) + '</span>' : ''}</td>
+          <td class="r">${fmt(i.precio)}</td><td class="r">${fmt(i.cantidad * i.precio)}</td></tr>`).join('')}</tbody>
+        <tfoot>${p.descuento ? `<tr><td colspan="3" class="r">Descuento</td><td class="r">−${fmt(p.descuento)}</td></tr>` : ''}
+          ${p.envio ? `<tr><td colspan="3" class="r">Envío</td><td class="r">${fmt(p.envio)}</td></tr>` : ''}
+          <tr class="tot"><td colspan="3" class="r">TOTAL</td><td class="r">${fmt(p.total || sub)}</td></tr></tfoot></table>
+      <div class="legal">Pre-remito: comprobante del pedido sujeto a confirmación de stock y precio. No válido como factura.<br>El remito definitivo se entrega con la mercadería.</div>
+    </div>`;
+  }
+
+  function verPreRemito(p) {
+    const fi = $('#ficha');
+    fi.dataset.codigo = '';
+    fi.innerHTML = `<div class="panel-cab"><h3>Pre-remito N° ${esc(p.numero)}</h3><button class="cerrar" data-cerrar>×</button></div>
+      <div class="ficha-cuerpo"><div class="vista-doc">${preRemitoHtml(p)}</div>
+      <button class="btn prim" id="bImprimirRemito">🖨️ Imprimir / Guardar PDF</button></div>`;
+    abrir(fi);
+    $('#bImprimirRemito').onclick = () => { $('#impresion').innerHTML = preRemitoHtml(p); S.imprimiendoRemito = true; window.print(); };
+  }
+
+  // ---------- Cuenta ----------
+  function abrirCuenta(vista) {
+    if (vista) S.vistaCuenta = vista;
+    if (S.sesion && ['ingresar', 'registro', 'verificar', 'olvide'].includes(S.vistaCuenta)) S.vistaCuenta = 'perfil';
+    if (!S.sesion && ['perfil', 'pedidos', 'mayorista'].includes(S.vistaCuenta)) S.vistaCuenta = 'ingresar';
+    renderCuenta(); abrir($('#cuenta'));
+  }
+
+  function renderCuenta() {
+    const v = S.vistaCuenta;
+    const c = $('#cuentaCuerpo');
+    $('#cuentaTitulo').textContent = S.sesion ? 'Mi cuenta' : 'Ingresar';
+    if (!hayApi()) { c.innerHTML = '<p class="vacio">Las cuentas todavía no están habilitadas.</p>'; return; }
+    if (v === 'ingresar' || v === 'registro') {
+      c.innerHTML = `<div class="tabs"><button class="${v === 'ingresar' ? 'on' : ''}" data-vista="ingresar">Ingresar</button><button class="${v === 'registro' ? 'on' : ''}" data-vista="registro">Crear cuenta</button></div>
+        <form id="fCuenta">
+          ${v === 'registro' ? `<label class="lbl">Nombre y apellido (o comercio)</label><input class="campo" name="nombre" required autocomplete="name">
+            <label class="lbl">Teléfono</label><input class="campo" name="telefono" inputmode="tel" autocomplete="tel">` : ''}
+          <label class="lbl">Email</label><input class="campo" name="email" type="email" required autocomplete="email" value="${esc(S.emailPend)}">
+          <label class="lbl">Contraseña</label><input class="campo" name="clave" type="password" required minlength="6" autocomplete="${v === 'registro' ? 'new-password' : 'current-password'}">
+          <div class="error" id="errCuenta"></div>
+          <button class="btn prim">${v === 'registro' ? 'Crear cuenta' : 'Ingresar'}</button>
+        </form>
+        ${v === 'ingresar' ? '<button class="enlace" data-vista="olvide">Olvidé mi contraseña</button>' : '<p class="nota">Te enviamos un código a tu email para activar la cuenta.</p>'}
+        ${A.googleClientId ? '<div class="separador">o</div><div id="botonGoogle"></div>' : ''}`;
+      $('#fCuenta').onsubmit = e => enviarCuenta(e, v);
+      if (A.googleClientId) iniciarGoogle();
+    } else if (v === 'verificar') {
+      c.innerHTML = `<h3 style="margin-top:0">Revisá tu email</h3><p>Te enviamos un código de 6 números a <b>${esc(S.emailPend)}</b>. Si no lo ves, mirá en spam.</p>
+        <form id="fCodigo"><input class="campo" name="codigo" inputmode="numeric" maxlength="6" placeholder="Código" required autocomplete="one-time-code" style="text-align:center;font-size:24px;letter-spacing:8px">
+        <div class="error" id="errCuenta"></div><button class="btn prim">Activar cuenta</button></form>
+        <button class="enlace" id="bReenviar">Reenviar código</button> · <button class="enlace" data-vista="ingresar">Volver</button>`;
+      $('#fCodigo').onsubmit = async e => {
+        e.preventDefault();
+        await accionCuenta(() => api('verificar', { email: S.emailPend, codigo: e.target.codigo.value }));
+      };
+      $('#bReenviar').onclick = async () => { try { await api('reenviarCodigo', { email: S.emailPend }); aviso('Te enviamos un código nuevo'); } catch (err) { aviso(err.message); } };
+    } else if (v === 'olvide') {
+      c.innerHTML = `<h3 style="margin-top:0">Recuperar contraseña</h3>
+        <form id="fOlvide"><label class="lbl">Email</label><input class="campo" name="email" type="email" required value="${esc(S.emailPend)}">
+        <button class="btn sec" type="button" id="bCodigoClave">Enviarme un código</button>
+        <label class="lbl">Código recibido</label><input class="campo" name="codigo" inputmode="numeric" maxlength="6">
+        <label class="lbl">Nueva contraseña</label><input class="campo" name="clave" type="password" minlength="6" autocomplete="new-password">
+        <div class="error" id="errCuenta"></div><button class="btn prim">Cambiar contraseña e ingresar</button></form>
+        <button class="enlace" data-vista="ingresar">Volver</button>`;
+      $('#bCodigoClave').onclick = async () => {
+        const email = $('#fOlvide').email.value; S.emailPend = email;
+        try { await api('olvide', { email }); aviso('Si la cuenta existe, te llegó un código'); } catch (err) { $('#errCuenta').textContent = err.message; }
+      };
+      $('#fOlvide').onsubmit = async e => {
+        e.preventDefault();
+        const f = e.target;
+        await accionCuenta(() => api('nuevaClave', { email: f.email.value, codigo: f.codigo.value, clave: f.clave.value }));
+      };
+    } else if (v === 'perfil') {
+      const p = S.perfil || {};
+      const estadoMay = { aprobado: '✅ Mayorista aprobado', pendiente: '⏳ Solicitud mayorista en revisión', rechazado: 'Minorista (solicitud no aprobada)', no: 'Minorista' }[p.mayorista || 'no'];
+      c.innerHTML = `<div class="tarjeta" style="margin-top:0"><b style="font-size:17px">${esc(p.nombre || '')}</b><div style="color:var(--suave)">${esc(p.email || '')}</div>
+          <div style="margin-top:6px">${estadoMay}</div></div>
+        <button class="btn prim" data-vista="pedidos">📦 Mis pedidos</button>
+        ${p.mayorista === 'aprobado' ? '' : p.mayorista === 'pendiente' ? '' : '<button class="btn sec" data-vista="mayorista">🏪 Solicitar precios mayoristas</button>'}
+        <form id="fPerfil" class="tarjeta"><b>Mis datos</b>
+          <label class="lbl">Nombre</label><input class="campo" name="nombre" value="${esc(p.nombre)}" required>
+          <label class="lbl">Teléfono</label><input class="campo" name="telefono" value="${esc(p.telefono)}" inputmode="tel">
+          <label class="lbl">Dirección</label><input class="campo" name="direccion" value="${esc(p.direccion)}">
+          <label class="lbl">Localidad</label><input class="campo" name="localidad" value="${esc(p.localidad)}">
+          <div class="error" id="errCuenta"></div><button class="btn sec">Guardar datos</button></form>
+        <button class="btn sec" id="bSalir">Cerrar sesión</button>`;
+      $('#fPerfil').onsubmit = async e => {
+        e.preventDefault();
+        try { S.perfil = await api('guardarPerfil', { datos: Object.fromEntries(new FormData(e.target)) }); aviso('Datos guardados'); renderCuenta(); }
+        catch (err) { $('#errCuenta').textContent = err.message; }
+      };
+      $('#bSalir').onclick = () => { api('salir').catch(() => {}); cerrarSesionLocal(); cerrarTodo(); aviso('Sesión cerrada'); };
+    } else if (v === 'mayorista') {
+      const p = S.perfil || {};
+      c.innerHTML = `<h3 style="margin-top:0">Precios mayoristas</h3><p style="color:var(--suave)">Para comercios y revendedores. Revisamos tu solicitud y te avisamos por email cuando esté aprobada.</p>
+        <form id="fMay"><label class="lbl">Nombre del comercio *</label><input class="campo" name="comercio" required>
+          <label class="lbl">CUIT</label><input class="campo" name="cuit" inputmode="numeric">
+          <label class="lbl">Rubro</label><input class="campo" name="rubro" placeholder="Almacén, limpieza, kiosco…">
+          <label class="lbl">Teléfono *</label><input class="campo" name="telefono" required inputmode="tel" value="${esc(p.telefono)}">
+          <label class="lbl">Dirección</label><input class="campo" name="direccion" value="${esc(p.direccion)}">
+          <label class="lbl">Localidad</label><input class="campo" name="localidad" value="${esc(p.localidad)}">
+          <div class="error" id="errCuenta"></div><button class="btn prim">Enviar solicitud</button></form>
+        <button class="enlace" data-vista="perfil">Volver</button>`;
+      $('#fMay').onsubmit = async e => {
+        e.preventDefault();
+        try { S.perfil = await api('pedirMayorista', { datos: Object.fromEntries(new FormData(e.target)) }); aviso('¡Solicitud enviada! Te avisamos por email.'); S.vistaCuenta = 'perfil'; renderCuenta(); renderFranja(); }
+        catch (err) { $('#errCuenta').textContent = err.message; }
+      };
+    } else if (v === 'pedidos') {
+      c.innerHTML = '<button class="enlace" data-vista="perfil">← Mi cuenta</button><div id="listaPedidos"><p class="vacio">Cargando tus pedidos…</p></div>';
+      cargarPedidos();
     }
-    const msg = `Hola ${A.negocio}! Quiero hacer este pedido${numero ? ' (N° ' + numero + ')' : ''}:\n\n` +
-      ls.map(l => `• ${l.n} × ${l.p.nombre}${l.p.granel ? ' (litros a granel)' : l.p.pres ? ' (' + l.p.pres.toLowerCase() + ')' : ''} — ${fmt(l.p.precio * l.n)}`).join('\n') +
-      `\n\n*Total estimado: ${fmt(total)}*\n` +
-      `Entrega: ${S.entrega === 'ENVIO' ? 'Envío a ' + S.form.direccion : 'Retiro'}\n` +
-      `Nombre: ${S.form.nombre}${S.form.telefono ? '\nTeléfono: ' + S.form.telefono : ''}${S.form.notas ? '\nComentarios: ' + S.form.notas : ''}`;
-    const url = 'https://wa.me/' + A.whatsapp + '?text=' + encodeURIComponent(msg);
-    if (ventana) ventana.location.href = url; else location.href = url;
-    S.carrito = {}; LS.set('ak_carrito', S.carrito);
-    render(); cerrarTodo();
-    aviso('¡Listo! Terminá de enviar el mensaje en WhatsApp');
+  }
+
+  const ESTADOS = { nuevo: 'Recibido', preparacion: 'En preparación', listo: 'Listo', encamino: 'En camino', entregado: 'Entregado', cancelado: 'Cancelado' };
+  async function cargarPedidos() {
+    try {
+      if (!S.pedidos) S.pedidos = await api('misPedidos');
+      const box = $('#listaPedidos');
+      if (!box) return;
+      box.innerHTML = !S.pedidos.length ? '<p class="vacio">Todavía no hiciste pedidos.</p>' : S.pedidos.map((p, i) => `<div class="pedido">
+        <div class="fila"><b>N° ${esc(p.numero)}</b><span class="badge b-${esc(p.estado)}">${esc(ESTADOS[p.estado] || p.estado)}</span><span class="flex1"></span><b>${fmt(p.total)}</b></div>
+        <div style="font-size:12px;color:var(--suave)">${esc(p.fecha ? new Date(p.fecha).toLocaleDateString(A.locale) : '')}${p.origen === 'web' ? ' · pedido web' : ''}${p.pagado >= p.total && p.total ? ' · pagado' : ''}</div>
+        <ul>${p.items.map(it => `<li>${esc(it.cantidad)} × ${esc(nombreLindo(it.nombre))}</li>`).join('')}</ul>
+        <button class="enlace" data-ver-remito="${i}">🧾 Ver pre-remito</button></div>`).join('');
+    } catch (e) { const box = $('#listaPedidos'); if (box) box.innerHTML = `<p class="error">${esc(e.message)}</p>`; }
+  }
+
+  async function enviarCuenta(e, v) {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target));
+    S.emailPend = d.email;
+    await accionCuenta(() => api(v === 'registro' ? 'registrar' : 'ingresar', d));
+  }
+
+  /** Ejecuta login/registro/verificación y maneja el resultado (sesión nueva o pedir código). */
+  async function accionCuenta(fn) {
+    const err = $('#errCuenta'); if (err) err.textContent = '';
+    const btn = document.querySelector('#cuentaCuerpo form .btn.prim'); if (btn) btn.disabled = true;
+    try {
+      const r = await fn();
+      if (r.verificar) { S.emailPend = r.email; S.vistaCuenta = 'verificar'; return renderCuenta(); }
+      if (r.sesion) await iniciarSesion(r.sesion);
+    } catch (ex) { if ($('#errCuenta')) $('#errCuenta').textContent = ex.message; }
+    finally { if (btn) btn.disabled = false; }
+  }
+
+  async function iniciarSesion(token) {
+    S.sesion = token; LS.set('ak_sesion', token);
+    S.perfil = await api('yo');
+    pintarCuenta();
+    await cargar();
+    aviso('¡Hola, ' + (S.perfil.nombre || '').split(' ')[0] + '!' + (S.mayorista ? ' Ya ves precios mayoristas.' : ''));
+    if (S.despuesDeIngresar === 'carrito' || lineas().length) { S.despuesDeIngresar = null; cerrarTodo(); renderCarrito(); abrir($('#carrito')); }
+    else { S.vistaCuenta = 'perfil'; renderCuenta(); }
+  }
+
+  function cerrarSesionLocal() {
+    S.sesion = ''; S.perfil = null; S.pedidos = null; S.mayorista = false; LS.set('ak_sesion', null);
+    S.vistaCuenta = 'ingresar'; pintarCuenta(); if (S.productos.length) cargar();
+  }
+
+  function pintarCuenta() { $('#txtCuenta').textContent = S.perfil ? (S.perfil.nombre || 'Mi cuenta').split(' ')[0] : 'Ingresar'; }
+
+  let googleCargado = false;
+  function iniciarGoogle() {
+    const pintar = () => {
+      google.accounts.id.initialize({ client_id: A.googleClientId, callback: r => accionCuenta(() => api('google', { credencial: r.credential })) });
+      google.accounts.id.renderButton($('#botonGoogle'), { theme: document.documentElement.dataset.tema === 'oscuro' ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: 'es' });
+    };
+    if (googleCargado && window.google) return pintar();
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => { googleCargado = true; pintar(); };
+    document.head.appendChild(s);
   }
 
   // ---------- Ficha de producto ----------
@@ -382,52 +673,52 @@
     fi.dataset.codigo = codigo;
     fi.innerHTML = `<div class="panel-cab"><h3>${esc(p.cat)}</h3><button class="cerrar" data-cerrar>×</button></div>
       <div class="foto">${fotoHtml(p)}</div>
-      <div class="ficha-cuerpo">
-        <h3>${esc(p.nombre)}</h3>
-        ${p.pres ? `<div class="pres">${esc(p.pres)}</div>` : ''}
-        <div class="precio" style="margin-top:8px">${fmt(p.precio)}${p.granel ? '<small> por litro</small>' : ''}</div>
-        <div class="fila-botones">
-          <button class="b-sec" data-compartir="${esc(p.codigo)}">📲 Compartir</button>
-          ${S.carrito[codigo] ? `<button class="b-prim" data-ir-carrito>Ver pedido (${S.carrito[codigo]})</button>` : `<button class="b-prim" data-mas="${esc(p.codigo)}">Agregar al pedido</button>`}
-        </div>
+      <div class="ficha-cuerpo"><h3>${esc(p.nombre)}</h3>${p.pres ? `<div class="pres">${esc(p.pres)}</div>` : ''}
+        <div style="margin-top:8px">${precioHtml(p, true)}</div>
+        <div class="fila-botones"><button class="b-sec" data-compartir="${esc(p.codigo)}">📲 Compartir</button>
+          ${S.carrito[codigo] ? `<button class="b-prim" data-ir-carrito>Ver pedido (${S.carrito[codigo]})</button>` : `<button class="b-prim" data-mas="${esc(p.codigo)}">Agregar al pedido</button>`}</div>
       </div>`;
     abrir(fi);
     history.replaceState(null, '', '#p=' + encodeURIComponent(codigo));
   }
-
-  function abrirDesdeEnlace() {
-    const m = location.hash.match(/^#p=(.+)$/);
-    if (m) verProducto(decodeURIComponent(m[1]));
-  }
+  function abrirDesdeEnlace() { const m = location.hash.match(/^#p=(.+)$/); if (m) verProducto(decodeURIComponent(m[1])); }
 
   // ---------- Compartir / PDF ----------
-  const urlBase = () => location.href.split('#')[0];
+  const urlBase = () => location.href.split('#')[0].split('?')[0];
   async function compartir(texto, url) {
     if (navigator.share) { try { await navigator.share({ title: A.negocio, text: texto, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
     window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url), '_blank');
   }
-
-  function armarImpresion() {
+  function catalogoPdfHtml() {
     const fecha = new Date().toLocaleDateString(A.locale);
-    $('#impresion').innerHTML = `<h1>✨ AKUMA CLEAN — Catálogo</h1><div>${esc(A.lema)} · Pedidos: ${esc(A.telefonoVisible)} · ${esc(fecha)}</div><div class="cols">` +
+    return `<div class="doc"><div class="cab"><div>${S.logo ? `<img src="${esc(S.logo)}" alt="Akuma Clean">` : '<h1>AKUMA CLEAN</h1>'}</div>
+      <div style="text-align:right"><b>Catálogo ${S.mayorista ? 'mayorista' : ''}</b><div>${esc(A.lema)}</div><div>Pedidos: ${esc(A.telefonoVisible)} · ${esc(fecha)}</div></div></div><div class="cols">` +
       categorias().map(c => `<div class="bloque"><h2>${esc(c)}</h2><table>${S.productos.filter(p => p.cat === c).map(p =>
-        `<tr><td>${esc(p.nombre)}${p.pres ? ' <span style="color:#777">· ' + esc(p.pres) + '</span>' : ''}</td><td class="r">${fmt(p.precio)}${p.granel ? '/L' : ''}</td></tr>`).join('')}</table></div>`).join('') +
-      `</div><p style="margin-top:12px;color:#777">Precios sujetos a stock. Catálogo online: ${esc(urlBase())}</p>`;
+        `<tr><td>${esc(p.nombre)}${p.pres ? ' <span style="color:#777">· ' + esc(p.pres) + '</span>' : ''}</td><td class="r"><b>${fmt(precio(p))}</b>${p.granel ? '/L' : ''}</td></tr>`).join('')}</table></div>`).join('') +
+      `</div><p class="legal">Precios sujetos a stock. Catálogo online: ${esc(urlBase())}</p></div>`;
   }
 
   // ---------- Paneles ----------
-  function abrir(panel) { $('#velo').classList.add('on'); panel.classList.add('on'); }
+  function abrir(panel) { document.querySelectorAll('.panel.on').forEach(p => { if (p !== panel) p.classList.remove('on'); }); $('#velo').classList.add('on'); panel.classList.add('on'); }
   function cerrarTodo() {
     $('#velo').classList.remove('on');
     document.querySelectorAll('.panel.on').forEach(p => p.classList.remove('on'));
     if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
   let tAviso;
-  function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 1800); }
+  function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 2400); }
+
+  function aplicarTema(t) {
+    document.documentElement.dataset.tema = t;
+    try { localStorage.setItem('ak_tema', t); } catch (e) {}
+    $('#bTema').textContent = t === 'oscuro' ? '☀️' : '🌙';
+    $('#bTema').setAttribute('aria-label', t === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+    document.querySelector('meta[name="theme-color"]').content = t === 'oscuro' ? '#0d1620' : '#0b3b5c';
+  }
 
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-mas],[data-menos],[data-ver],[data-cat],[data-cerrar],[data-entrega],[data-compartir],[data-ir-carrito]');
+    const t = e.target.closest('[data-mas],[data-menos],[data-ver],[data-cat],[data-cerrar],[data-entrega],[data-compartir],[data-ir-carrito],[data-abrir-cuenta],[data-vista],[data-ver-remito],[data-preremito],[data-wa-pedido]');
     if (!t) return;
     if (t.dataset.mas) return cambiar(t.dataset.mas, 1);
     if (t.dataset.menos) return cambiar(t.dataset.menos, -1);
@@ -435,18 +726,26 @@
     if (t.dataset.cat !== undefined) { S.cat = t.dataset.cat; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (t.dataset.cerrar !== undefined) return cerrarTodo();
     if (t.dataset.entrega) { S.entrega = t.dataset.entrega; return renderCarrito(); }
-    if (t.dataset.irCarrito !== undefined) { cerrarTodo(); renderCarrito(); return abrir($('#carrito')); }
+    if (t.dataset.irCarrito !== undefined) { renderCarrito(); return abrir($('#carrito')); }
+    if (t.dataset.abrirCuenta) { if (t.closest('#carrito')) S.despuesDeIngresar = 'carrito'; return abrirCuenta(t.dataset.abrirCuenta); }
+    if (t.dataset.vista) { S.vistaCuenta = t.dataset.vista; return renderCuenta(); }
+    if (t.dataset.verRemito !== undefined) return verPreRemito(S.pedidos[Number(t.dataset.verRemito)]);
+    if (t.dataset.preremito) return verPreRemito(JSON.parse(t.dataset.preremito));
+    if (t.dataset.waPedido) return window.open('https://wa.me/' + A.whatsapp + '?text=' + encodeURIComponent(`Hola ${A.negocio}! Acabo de hacer el pedido N° ${t.dataset.waPedido} desde la web.`), '_blank');
     if (t.dataset.compartir) {
       const p = S.productos.find(x => x.codigo === t.dataset.compartir);
-      return compartir(`${p.nombre} — ${fmt(p.precio)} en ${A.negocio}`, urlBase() + '#p=' + encodeURIComponent(p.codigo));
+      return compartir(`${p.nombre} — ${fmt(p.precioMin)} en ${A.negocio}`, urlBase() + '#p=' + encodeURIComponent(p.codigo));
     }
   });
   $('#velo').onclick = cerrarTodo;
   $('#bCarrito').onclick = () => { renderCarrito(); abrir($('#carrito')); };
+  $('#bCuenta').onclick = () => abrirCuenta(S.sesion ? 'perfil' : 'ingresar');
+  $('#bTema').onclick = () => aplicarTema(document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro');
   $('#q').oninput = e => { S.q = e.target.value; render(); };
-  $('#bCompartir').onclick = () => compartir(`🛍️ Catálogo de ${A.negocio}: ${A.lema.toLowerCase()}. Mirá los precios y pedí por WhatsApp 👇`, urlBase());
-  $('#bPdf').onclick = () => { armarImpresion(); setTimeout(() => window.print(), 50); };
-  window.addEventListener('beforeprint', armarImpresion);
+  $('#bCompartir').onclick = () => compartir(`🛍️ Catálogo de ${A.negocio}: ${A.lema.toLowerCase()}. Mirá los precios y pedí online 👇`, urlBase());
+  $('#bPdf').onclick = () => { $('#impresion').innerHTML = catalogoPdfHtml(); setTimeout(() => window.print(), 50); };
+  window.addEventListener('beforeprint', () => { if (!S.imprimiendoRemito) $('#impresion').innerHTML = catalogoPdfHtml(); });
+  window.addEventListener('afterprint', () => { S.imprimiendoRemito = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarTodo(); });
   window.addEventListener('hashchange', () => { if (S.productos.length) abrirDesdeEnlace(); });
 
@@ -455,9 +754,20 @@
   $('#bInstalar').onclick = async () => { if (!promptInstalar) return; promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $('#bInstalar').hidden = true; };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
+  // ---------- Inicio ----------
+  aplicarTema(document.documentElement.dataset.tema);
   $('#lema').textContent = A.lema;
+  pintarLogo();
   const lw = $('#lWa'); lw.textContent = A.telefonoVisible; lw.href = 'https://wa.me/' + A.whatsapp;
-  cargar().catch(e => { $('#catalogo').innerHTML = `<p class="vacio">No se pudo cargar el catálogo. Revisá tu conexión.<br><small>${esc(e.message)}</small></p>`; });
+  (async () => {
+    // ¿El conector ya es v2 (cuentas y pedidos al panel)? Con el v1 la tienda sigue funcionando como antes.
+    if (A.api) {
+      try { const j = await (await fetch(A.api + '?accion=ping', { cache: 'no-store' })).json(); S.v2 = !!(j.ok && j.data.version >= 2); } catch (e) { S.v2 = false; }
+    }
+    $('#bCuenta').hidden = !hayApi();
+    if (S.sesion && hayApi()) { try { S.perfil = await api('yo'); } catch (e) { /* sesión vencida: ya se limpió */ } pintarCuenta(); }
+    await cargar();
+  })().catch(e => { $('#catalogo').innerHTML = `<p class="vacio">No se pudo cargar el catálogo. Revisá tu conexión.<br><small>${esc(e.message)}</small></p>`; });
   </script>
 </body>
 </html>

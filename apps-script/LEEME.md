@@ -1,34 +1,49 @@
-# Conector de la tienda (Apps Script)
+# Conector de la tienda (Apps Script) — versión 2
 
-Es un proyecto **aparte** de tu panel de gestión. No lo modifica.
+Es un proyecto **aparte** de tu panel de gestión. **No modifica su código.**
 
-**Lo que hace:**
-- Lee la hoja `Productos` de tu planilla "Akuma Clean". Solo lectura.
-- Guarda fotos y pedidos web en hojas propias, `WebFotos` y `PedidosWeb`, que crea solo.
-- Las fotos van a la carpeta de Drive **"Akuma Clean - Fotos tienda"**.
+| Qué hace en tu planilla | Detalle |
+|---|---|
+| **Lee** | Productos, Config, Pedidos (para el historial de cada cliente) |
+| **Agrega filas** en `Pedidos` | Una por pedido web, con `origen = web` y `estado = nuevo`, en el mismo formato que tu panel → aparece para preparar |
+| **Agrega filas** en `Clientes` | Una por cliente que se registra (`origen = web`, `tipoPrecio = minorista`) |
+| **Edita** | Solo el `tipoPrecio` de un cliente cuando apruebas o quitas el acceso mayorista |
+| **Hojas propias** | `CuentasWeb` (usuarios; las contraseñas se guardan cifradas, nunca en texto), `WebFotos`, `PedidosWeb` (copia de respaldo de cada pedido) |
 
-**Lo que no toca:** fórmulas, caja, pedidos del panel, clientes ni historial.
+No toca tus fórmulas, la caja, el stock ni los pedidos existentes. El stock se sigue descontando desde tu panel cuando preparas o entregas el pedido, como siempre.
 
-Sin el conector la tienda también funciona: muestra la copia fija `datos/catalogo.json`. El conector suma precios siempre al día, fotos y registro de pedidos.
+## Actualizar a la versión 2 (unos 3 minutos)
 
-## Instalación (una sola vez, unos 5 minutos)
+1. Abre el proyecto **Akuma Tienda** en [script.google.com](https://script.google.com).
+2. Reemplaza todo el contenido por el nuevo `Tienda.gs` y guarda.
+3. Elige **`setup`** → **▶ Ejecutar** → **acepta los permisos nuevos**: enviar emails, conectarse a servicios externos (para "Entrar con Google" y convertir el logo) y Drive.
+   - En el registro tiene que aparecer **"Logo: https://…"**. Si dice que no pudo, sube el logo desde el panel → pestaña Logo.
+4. **Implementar → Gestionar implementaciones → ✏️ (lápiz) → Versión: Nueva versión → Implementar.**
+   - **No hagas una "Nueva implementación"**: cambiaría la URL. Tiene que ser una nueva **versión** de la misma.
 
-1. Entra en [script.google.com](https://script.google.com) → **Nuevo proyecto** y ponle de nombre **Akuma Tienda**.
-2. Borra lo que trae, pega el contenido de `Tienda.gs` y guarda.
-3. Arriba elige la función **`setup`** → **▶ Ejecutar** → acepta los permisos (planillas y Drive). En el **Registro de ejecución** aparece el **PIN del panel de fotos**: anótalo.
-4. **Implementar → Nueva implementación → ⚙️ Aplicación web**
-   - Ejecutar como: **Yo**
-   - Quién tiene acceso: **Cualquier usuario**
-   - **Implementar** → copia la URL que termina en `/exec`.
-5. Pega esa URL en `config.js`, en `api: '...'`, y sube el cambio a GitHub (o pídele a Claude que lo haga).
+La tienda detecta sola la versión 2 y activa las cuentas. Mientras no actualices, sigue funcionando como hasta ahora.
 
-## Uso diario
+## Mayoristas
 
-- **Precios, productos y stock**: se siguen cargando en tu panel de siempre. La tienda los toma solos, con hasta 5 minutos de demora.
-- **Qué productos se ven**: los activos con precio de venta mayor a 0. Se puede cambiar en `CONFIG`:
-  - `RESPETAR_COLUMNA_WEB: true` → solo se ven los que tienen `web = si` en tu planilla.
-  - `OCULTAR_WEB_NO: true` → se esconden los que tienen `web = no`.
-- **Fotos**: entra a `…/panel-fotos.html` desde el celular, ingresa el PIN, toca un producto y saca la foto. Se recorta, se le pone tu logo y se sube sola. Con el botón **Mi logo** cargas tu logo en PNG.
-- **Pedidos web**: llegan por WhatsApp como siempre y además quedan anotados en la hoja `PedidosWeb`, con número W-0001, W-0002…
+- **Precios:** los minoristas los ve cualquiera. Los mayoristas, solo los clientes con `tipoPrecio = mayorista`.
+- **Solicitudes:** el cliente las pide desde **Mi cuenta → Solicitar precios mayoristas** y te llega un **email**.
+- **Aprobar**, de cualquiera de estas dos formas:
+  - En el **panel de la tienda** (`…/panel-fotos.html`) → pestaña **Mayoristas** → **Aprobar**. El cliente recibe un email.
+  - En tu panel de siempre, editando el cliente y poniendo tipo de precio **mayorista**.
+- **Mínimo de compra:** se toma de la columna `minMayorista` de Productos. Se le avisa al cliente, pero no bloquea el pedido.
 
-Si cambias `Tienda.gs`: **Implementar → Gestionar implementaciones → ✏️ → Nueva versión**, para que la URL no cambie.
+## "Entrar con Google" (opcional, unos 10 minutos)
+
+1. Entra en [console.cloud.google.com](https://console.cloud.google.com), crea un proyecto llamado "Akuma Tienda" y ve a **APIs y servicios → Pantalla de consentimiento de OAuth**.
+   - Tipo **Externo**, nombre "Akuma Clean", tu email.
+   - Publícala ("En producción").
+2. Ve a **Credenciales → Crear credenciales → ID de cliente de OAuth → Aplicación web**.
+   - En **Orígenes de JavaScript autorizados** agrega `https://akumita.github.io`.
+3. Copia el **ID de cliente** (termina en `.apps.googleusercontent.com`):
+   - Ponlo en `config.js` → `googleClientId` (o pídele a Claude que lo suba).
+   - Ponlo también en el conector: **Configuración del proyecto → Propiedades del script → `GOOGLE_CLIENT_ID`**.
+
+## Si algo no anda
+
+- **Los emails con códigos no llegan:** revisa spam. El límite de Gmail es de unos 100 emails por día.
+- **El pedido no aparece en tu panel:** mira la hoja `PedidosWeb`. Ahí queda siempre la copia, con el número de pedido.

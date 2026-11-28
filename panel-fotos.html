@@ -4,54 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Akuma Clean · Fotos</title>
+  <title>Akuma Clean · Panel de la tienda</title>
   <meta name="theme-color" content="#0b3b5c">
   <link rel="icon" href="iconos/icono-192.png">
+  <script>(function () { var t; try { t = localStorage.getItem('ak_tema'); } catch (e) {} if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'; document.documentElement.dataset.tema = t; })();</script>
   <style>
-    :root { --azul: #0b3b5c; --agua: #19b5c9; --borde: #e2e8ee; --fondo: #f5f8fa; --suave: #607080; }
+    :root { --azul: #0b3b5c; --agua: #19b5c9; --borde: #e2e8ee; --fondo: #f5f8fa; --suave: #607080; --card: #fff; --texto: #1b2733; --acento: #0b3b5c; --claro: #e3f7fa; }
+    [data-tema="oscuro"] { --borde: #243545; --fondo: #0d1620; --suave: #9fb0c0; --card: #142231; --texto: #e6edf3; --acento: #7fd9e6; --claro: #12313f; }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: #1b2733; }
-    button, input, select { font: inherit; }
-    header { background: var(--azul); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+    button, input, select { font: inherit; color: inherit; }
+    header { background: var(--azul); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; }
     header b { flex: 1; }
-    header button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 10px; padding: 7px 12px; }
-    .caja { max-width: 760px; margin: 0 auto; padding: 16px; }
-    .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 18px; }
-    .inp { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; font-size: 16px; }
-    .btn { border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; background: var(--azul); color: #fff; }
-    .btn.sec { background: #fff; color: var(--azul); border: 1px solid var(--borde); }
+    header button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 10px; padding: 7px 11px; }
+    .caja { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .tarjeta { background: var(--card); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .inp { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; font-size: 16px; background: var(--card); }
+    .btn { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 700; background: var(--azul); color: #fff; }
+    .btn.sec { background: var(--card); color: var(--acento); border: 1px solid var(--borde); }
+    .btn.ok { background: #16a34a; } .btn.no { background: #dc2626; }
     .btn:disabled { opacity: .5; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tabs button { flex: 1; border: 1px solid var(--borde); background: var(--card); border-radius: 12px; padding: 10px; font-weight: 700; color: var(--suave); }
+    .tabs button.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+    .tabs .n { background: #f59e0b; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
     .filtros { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
     .filtros .inp { flex: 1; min-width: 180px; }
-    .chip { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
+    .chip { border: 1px solid var(--borde); background: var(--card); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
     .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
     .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
-    .p { background: #fff; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; cursor: pointer; }
-    .p .img { aspect-ratio: 1; background: #e3f7fa; display: grid; place-items: center; font-size: 34px; position: relative; }
+    .p { background: var(--card); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; cursor: pointer; }
+    .p .img { aspect-ratio: 1; background: var(--claro); display: grid; place-items: center; font-size: 34px; position: relative; }
     .p .img img { width: 100%; height: 100%; object-fit: cover; }
     .p .img .falta { position: absolute; top: 6px; left: 6px; background: #fde68a; color: #92400e; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
     .p .t { padding: 8px 10px; font-size: 13px; font-weight: 600; line-height: 1.25; }
     .p .t small { display: block; color: var(--suave); font-weight: 500; }
     .modal { position: fixed; inset: 0; background: rgba(10,25,40,.6); display: none; align-items: flex-end; justify-content: center; z-index: 20; }
     .modal.on { display: flex; }
-    .hoja { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 94vh; overflow-y: auto; }
+    .hoja { background: var(--card); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 94vh; overflow-y: auto; }
     @media (min-width: 640px) { .modal { align-items: center; } .hoja { border-radius: 20px; } }
     canvas { width: 100%; border-radius: 14px; background: #eef3f6; display: block; }
-    .fila { display: flex; gap: 8px; margin-top: 12px; }
+    .fila { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .fila .btn { flex: 1; }
     .muted { color: var(--suave); font-size: 13px; }
-    .err { color: #b91c1c; font-size: 14px; }
+    .err { color: #dc2626; font-size: 14px; }
+    .sol { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+    .sol .d { flex: 1; min-width: 200px; font-size: 14px; }
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 800; }
+    .b-pendiente { background: #fef3c7; color: #92400e; } .b-aprobado { background: #dcfce7; color: #166534; } .b-rechazado { background: #fee2e2; color: #991b1b; }
+    .logo-actual { max-width: 260px; max-height: 140px; background: #fff; border-radius: 12px; padding: 10px; border: 1px solid var(--borde); }
     .aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1b2733; color: #fff; padding: 10px 16px; border-radius: 12px; opacity: 0; transition: .2s; z-index: 30; }
     .aviso.on { opacity: 1; }
   </style>
 </head>
 <body>
-  <header><b>📷 Fotos del catálogo</b><button id="bLogo" hidden>Mi logo</button><button id="bSalir" hidden>Salir</button></header>
+  <header><b>⚙️ Panel de la tienda</b><button id="bTema" title="Claro / oscuro">🌙</button><button id="bSalir" hidden>Salir</button></header>
   <div class="caja" id="app"></div>
-
   <div class="modal" id="modal"><div class="hoja" id="hoja"></div></div>
   <input type="file" id="archivo" accept="image/*" capture="environment" hidden>
-  <input type="file" id="archivoLogo" accept="image/png,image/*" hidden>
+  <input type="file" id="archivoLogo" accept="image/png,image/jpeg,image/webp" hidden>
   <div class="aviso" id="aviso"></div>
 
   <script src="config.js"></script>
@@ -61,10 +72,10 @@
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
-  const S = { token: ls.get('ak_fotos_token'), productos: [], filtro: 'sin', q: '', actual: null, img: null };
-  const TAM = 1000; // lado de la foto final (cuadrada)
+  const S = { token: ls.get('ak_fotos_token'), tab: 'fotos', productos: [], logo: '', logoDatos: null, solicitudes: null, filtro: 'sin', q: '', actual: null };
+  const TAM = 1000;
 
-  function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); setTimeout(() => a.classList.remove('on'), 2200); }
+  function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); setTimeout(() => a.classList.remove('on'), 2400); }
 
   async function api(accion, datos) {
     const r = await fetch(A.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion, token: S.token }, datos || {})) });
@@ -77,16 +88,10 @@
   }
 
   // ---------- Pantallas ----------
-  function vistaSinConector() {
-    $('#app').innerHTML = `<div class="tarjeta"><h2>Falta conectar la planilla</h2>
-      <p>Para subir fotos hay que instalar el conector (apps-script/Tienda.gs) y poner su URL en <b>config.js</b> → <code>api</code>.</p>
-      <p class="muted">Las instrucciones están en apps-script/LEEME.md del repositorio.</p></div>`;
-  }
-
   function vistaLogin() {
-    $('#bSalir').hidden = true; $('#bLogo').hidden = true;
+    $('#bSalir').hidden = true;
     $('#app').innerHTML = `<form class="tarjeta" id="fLogin"><h2 style="margin-top:0">Ingresá con tu PIN</h2>
-      <p class="muted">Es el PIN del panel de fotos (lo muestra setup() en el conector).</p>
+      <p class="muted">Es el PIN que mostró setup() en el conector.</p>
       <input class="inp" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" autofocus>
       <p class="err" id="err"></p><button class="btn" style="width:100%">Entrar</button></form>`;
     $('#fLogin').onsubmit = async e => {
@@ -97,101 +102,111 @@
   }
 
   async function cargar() {
-    $('#app').innerHTML = '<p class="muted">Cargando productos…</p>';
-    S.productos = await api('productos');
-    $('#bSalir').hidden = false; $('#bLogo').hidden = false;
-    vistaLista();
+    $('#app').innerHTML = '<p class="muted">Cargando…</p>';
+    const r = await api('productos');
+    S.productos = r.productos || r;    // compatible con el conector v1
+    S.logo = r.logo || '';
+    $('#bSalir').hidden = false;
+    api('solicitudes').then(s => { S.solicitudes = s; render(); }).catch(() => {});
+    render();
   }
 
-  function vistaLista() {
+  function render() {
+    const pend = (S.solicitudes || []).filter(s => s.estado === 'pendiente').length;
+    const tabs = `<div class="tabs">
+      <button class="${S.tab === 'fotos' ? 'on' : ''}" data-tab="fotos">📷 Fotos</button>
+      <button class="${S.tab === 'mayoristas' ? 'on' : ''}" data-tab="mayoristas">🏪 Mayoristas${pend ? `<span class="n">${pend}</span>` : ''}</button>
+      <button class="${S.tab === 'logo' ? 'on' : ''}" data-tab="logo">🎨 Logo</button></div>`;
+    if (S.tab === 'fotos') vistaFotos(tabs);
+    else if (S.tab === 'mayoristas') vistaMayoristas(tabs);
+    else vistaLogo(tabs);
+  }
+
+  function vistaFotos(tabs) {
     const sin = S.productos.filter(p => !p.foto).length;
     const q = S.q.toLowerCase();
     const lista = S.productos.filter(p => (S.filtro === 'todos' || (S.filtro === 'sin' ? !p.foto : p.foto)) && (!q || (p.nombre + ' ' + p.categoria).toLowerCase().includes(q)));
-    $('#app').innerHTML = `
-      <div class="tarjeta"><b>${S.productos.length - sin} de ${S.productos.length}</b> productos tienen foto. Tocá uno para sacarle o elegir una foto: se recorta cuadrada, se le pone tu logo y se sube sola.</div>
-      <div class="filtros">
-        <input class="inp" id="q" placeholder="Buscar producto…" value="${esc(S.q)}">
+    $('#app').innerHTML = tabs + `
+      <div class="tarjeta"><b>${S.productos.length - sin} de ${S.productos.length}</b> productos tienen foto. Tocá uno para sacarle o elegir una foto: se recorta, se le pone tu logo y se sube sola.</div>
+      <div class="filtros"><input class="inp" id="q" placeholder="Buscar producto…" value="${esc(S.q)}">
         <button class="chip ${S.filtro === 'sin' ? 'on' : ''}" data-f="sin">Sin foto (${sin})</button>
         <button class="chip ${S.filtro === 'con' ? 'on' : ''}" data-f="con">Con foto</button>
-        <button class="chip ${S.filtro === 'todos' ? 'on' : ''}" data-f="todos">Todos</button>
-      </div>
+        <button class="chip ${S.filtro === 'todos' ? 'on' : ''}" data-f="todos">Todos</button></div>
       <div class="grilla">${lista.map(p => `<div class="p" data-c="${esc(p.codigo)}">
         <div class="img">${p.foto ? `<img src="${esc(p.foto)}" loading="lazy" alt="">` : '📷<span class="falta">Sin foto</span>'}</div>
         <div class="t">${esc(p.nombre)}<small>${esc(p.categoria)}${p.precio ? '' : ' · sin precio'}</small></div></div>`).join('') || '<p class="muted">Nada para mostrar.</p>'}</div>`;
-    $('#q').oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; vistaLista(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
+    $('#q').oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
   }
 
+  function vistaMayoristas(tabs) {
+    const sol = S.solicitudes;
+    $('#app').innerHTML = tabs + (!sol ? '<p class="muted">Cargando solicitudes…</p>' : !sol.length
+      ? '<div class="tarjeta">Todavía no hay solicitudes de precios mayoristas. Cuando un cliente lo pida desde la web, te llega un email y aparece acá.</div>'
+      : '<p class="muted">Aprobar = el cliente pasa a "mayorista" en tu panel y ve esos precios en la web. También podés cambiarlo editando el cliente en tu panel de siempre.</p>' +
+        sol.map(s => `<div class="tarjeta sol"><div class="d"><b>${esc(s.datos.comercio || s.nombre)}</b> <span class="badge b-${esc(s.estado)}">${esc(s.estado)}</span><br>
+          ${esc(s.nombre)} · ${esc(s.email)}<br><span class="muted">${esc([s.datos.cuit && 'CUIT ' + s.datos.cuit, s.datos.rubro, s.datos.telefono, s.datos.direccion, s.datos.localidad].filter(Boolean).join(' · '))}</span></div>
+          <div class="fila" style="margin:0">${s.estado !== 'aprobado' ? `<button class="btn ok" data-aprobar="${esc(s.email)}">Aprobar</button>` : ''}
+          ${s.estado !== 'rechazado' ? `<button class="btn ${s.estado === 'aprobado' ? 'sec' : 'no'}" data-rechazar="${esc(s.email)}">${s.estado === 'aprobado' ? 'Quitar mayorista' : 'Rechazar'}</button>` : ''}</div></div>`).join(''));
+  }
+
+  function vistaLogo(tabs) {
+    $('#app').innerHTML = tabs + `<div class="tarjeta"><b>Logo de la tienda</b><p class="muted">Se muestra arriba en la web, en los productos sin foto, en el pre-remito y se estampa en las fotos nuevas.</p>
+      ${S.logo ? `<img class="logo-actual" src="${esc(S.logo)}" alt="Logo actual">` : '<p>Todavía no hay logo cargado.</p>'}
+      <div class="fila"><button class="btn" id="bSubirLogo">⬆️ Subir logo (PNG o JPG)</button></div>
+      <p class="muted">Ideal: PNG con fondo transparente o blanco, al menos 500 px de ancho.</p></div>`;
+    $('#bSubirLogo').onclick = () => $('#archivoLogo').click();
+  }
+
+  // ---------- Foto de producto ----------
   function abrirProducto(codigo) {
     S.actual = S.productos.find(p => p.codigo === codigo);
-    S.img = null;
     $('#hoja').innerHTML = `<h3 style="margin:0 0 4px">${esc(S.actual.nombre)}</h3><p class="muted" style="margin:0 0 12px">${esc(S.actual.categoria)}</p>
       ${S.actual.foto ? `<img src="${esc(S.actual.foto)}" style="width:100%;border-radius:14px" alt="">` : ''}
       <canvas id="lienzo" width="${TAM}" height="${TAM}" ${S.actual.foto ? 'hidden' : ''}></canvas>
-      <div class="fila"><button class="btn" id="bFoto">📷 ${S.actual.foto ? 'Cambiar foto' : 'Sacar / elegir foto'}</button></div>
+      <div class="fila" id="filaFoto"><button class="btn" id="bFoto">📷 ${S.actual.foto ? 'Cambiar foto' : 'Sacar / elegir foto'}</button></div>
       <div class="fila" id="filaGuardar" hidden><button class="btn sec" id="bOtra">Elegir otra</button><button class="btn" id="bGuardar">✅ Guardar</button></div>
       ${S.actual.foto ? '<div class="fila"><button class="btn sec" id="bQuitar">Quitar foto</button></div>' : ''}
       <div class="fila"><button class="btn sec" id="bCerrar">Cerrar</button></div>`;
-    if (!S.actual.foto) dibujarVacio();
+    if (!S.actual.foto) { const ctx = $('#lienzo').getContext('2d'); ctx.fillStyle = '#eef3f6'; ctx.fillRect(0, 0, TAM, TAM); ctx.fillStyle = '#607080'; ctx.font = '600 42px system-ui'; ctx.textAlign = 'center'; ctx.fillText('Tocá "Sacar / elegir foto"', TAM / 2, TAM / 2); }
     $('#modal').classList.add('on');
     $('#bFoto').onclick = () => $('#archivo').click();
     $('#bCerrar').onclick = cerrar;
     if ($('#bQuitar')) $('#bQuitar').onclick = quitar;
   }
-
   function cerrar() { $('#modal').classList.remove('on'); }
 
-  function dibujarVacio() {
-    const ctx = $('#lienzo').getContext('2d');
-    ctx.fillStyle = '#eef3f6'; ctx.fillRect(0, 0, TAM, TAM);
-    ctx.fillStyle = '#607080'; ctx.font = '600 42px system-ui'; ctx.textAlign = 'center';
-    ctx.fillText('Tocá "Sacar / elegir foto"', TAM / 2, TAM / 2);
-  }
-
-  // ---------- Foto: recorte cuadrado + logo ----------
-  function leerImagen(file) {
+  function leerImagen(src) {
     return new Promise((ok, mal) => {
-      const url = URL.createObjectURL(file);
+      const url = typeof src === 'string' ? src : URL.createObjectURL(src);
       const img = new Image();
-      img.onload = () => { URL.revokeObjectURL(url); ok(img); };
-      img.onerror = () => mal(new Error('No pude leer la foto.'));
+      img.onload = () => { if (typeof src !== 'string') URL.revokeObjectURL(url); ok(img); };
+      img.onerror = () => mal(new Error('No pude leer la imagen.'));
       img.src = url;
     });
   }
 
-  function cargarLogo() {
-    return new Promise(ok => {
-      const guardado = ls.get('ak_logo');
-      const img = new Image();
-      img.onload = () => ok(img);
-      img.onerror = () => ok(null);
-      img.src = guardado || 'iconos/icono-192.png';
-    });
+  /** Logo para estampar: el del conector (como data URL, así el navegador permite usarlo) o el ícono de la app. */
+  async function logoParaEstampar() {
+    if (S.logoDatos === null) {
+      try { S.logoDatos = (await api('logoDatos')).dataUrl || ''; } catch (e) { S.logoDatos = ''; }
+    }
+    try { return await leerImagen(S.logoDatos || 'iconos/icono-192.png'); } catch (e) { return null; }
   }
 
   async function componer(foto) {
-    const c = $('#lienzo');
-    c.hidden = false;
+    const c = $('#lienzo'); c.hidden = false;
     const ctx = c.getContext('2d');
-    // Recorte centrado al cuadrado (como se ve en la tienda)
     const lado = Math.min(foto.naturalWidth, foto.naturalHeight);
-    const sx = (foto.naturalWidth - lado) / 2, sy = (foto.naturalHeight - lado) / 2;
     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, TAM, TAM);
-    ctx.drawImage(foto, sx, sy, lado, lado, 0, 0, TAM, TAM);
-    // Logo en la esquina inferior derecha, sobre una placa redondeada
-    const logo = await cargarLogo();
-    const pad = 28, alto = 120;
+    ctx.drawImage(foto, (foto.naturalWidth - lado) / 2, (foto.naturalHeight - lado) / 2, lado, lado, 0, 0, TAM, TAM);
+    const logo = await logoParaEstampar();
     if (logo) {
-      const ancho = Math.min(380, alto * logo.naturalWidth / logo.naturalHeight);
+      const alto = 120, ancho = Math.min(400, alto * logo.naturalWidth / logo.naturalHeight), pad = 28;
       const x = TAM - ancho - pad, y = TAM - alto - pad;
-      ctx.save(); ctx.globalAlpha = 0.92; ctx.fillStyle = '#fff';
-      redondeado(ctx, x - 12, y - 12, ancho + 24, alto + 24, 22); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.93; ctx.fillStyle = '#fff'; redondeado(ctx, x - 12, y - 12, ancho + 24, alto + 24, 22); ctx.fill(); ctx.restore();
       ctx.drawImage(logo, x, y, ancho, alto);
-    } else {
-      ctx.fillStyle = 'rgba(11,59,92,.88)'; redondeado(ctx, TAM - 380, TAM - 110, 352, 82, 20); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.font = '900 40px system-ui'; ctx.textAlign = 'center'; ctx.fillText('AKUMA CLEAN', TAM - 204, TAM - 55);
     }
-    $('#filaGuardar').hidden = false;
-    $('#bFoto').parentElement.hidden = true;
+    $('#filaGuardar').hidden = false; $('#filaFoto').hidden = true;
   }
 
   function redondeado(ctx, x, y, w, h, r) {
@@ -202,17 +217,33 @@
   async function guardar() {
     const b = $('#bGuardar'); b.disabled = true; b.textContent = 'Subiendo…';
     try {
-      const datos = $('#lienzo').toDataURL('image/jpeg', 0.82);
-      const r = await api('subirFoto', { codigo: S.actual.codigo, imagen: datos });
-      S.actual.foto = r.url + '&v=' + Date.now();
-      aviso('Foto guardada ✅');
-      cerrar(); vistaLista();
+      const r = await api('subirFoto', { codigo: S.actual.codigo, imagen: $('#lienzo').toDataURL('image/jpeg', 0.82) });
+      S.actual.foto = r.url + '&v=' + Date.now(); aviso('Foto guardada ✅'); cerrar(); render();
     } catch (err) { aviso(err.message); b.disabled = false; b.textContent = '✅ Guardar'; }
   }
 
   async function quitar() {
     if (!confirm('¿Quitar la foto de este producto?')) return;
-    try { await api('quitarFoto', { codigo: S.actual.codigo }); S.actual.foto = ''; aviso('Foto quitada'); cerrar(); vistaLista(); }
+    try { await api('quitarFoto', { codigo: S.actual.codigo }); S.actual.foto = ''; aviso('Foto quitada'); cerrar(); render(); }
+    catch (err) { aviso(err.message); }
+  }
+
+  async function subirLogo(file) {
+    try {
+      const img = await leerImagen(file);
+      const ancho = Math.min(800, img.naturalWidth), alto = Math.round(img.naturalHeight * ancho / img.naturalWidth);
+      const c = document.createElement('canvas'); c.width = ancho; c.height = alto;
+      c.getContext('2d').drawImage(img, 0, 0, ancho, alto);
+      aviso('Subiendo logo…');
+      const r = await api('subirFoto', { codigo: '__logo__', imagen: c.toDataURL('image/png') });
+      S.logo = r.url + '&v=' + Date.now(); S.logoDatos = null;
+      aviso('Logo actualizado ✅'); render();
+    } catch (err) { aviso(err.message); }
+  }
+
+  async function resolver(email, aprobar) {
+    if (!aprobar && !confirm('¿Confirmás? El cliente verá precios minoristas.')) return;
+    try { S.solicitudes = await api('resolverMayorista', { email, aprobar }); aviso(aprobar ? 'Mayorista aprobado ✅ (le avisamos por email)' : 'Listo'); render(); }
     catch (err) { aviso(err.message); }
   }
 
@@ -220,31 +251,26 @@
 
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
-    const f = e.target.closest('[data-f]'); if (f) { S.filtro = f.dataset.f; return vistaLista(); }
-    const p = e.target.closest('[data-c]'); if (p) return abrirProducto(p.dataset.c);
+    const t = e.target.closest('[data-tab],[data-f],[data-c],[data-aprobar],[data-rechazar]');
+    if (t) {
+      if (t.dataset.tab) { S.tab = t.dataset.tab; return render(); }
+      if (t.dataset.f) { S.filtro = t.dataset.f; return render(); }
+      if (t.dataset.c) return abrirProducto(t.dataset.c);
+      if (t.dataset.aprobar) return resolver(t.dataset.aprobar, true);
+      if (t.dataset.rechazar) return resolver(t.dataset.rechazar, false);
+    }
     if (e.target.id === 'bGuardar') return guardar();
     if (e.target.id === 'bOtra') return $('#archivo').click();
   });
   $('#modal').onclick = e => { if (e.target.id === 'modal') cerrar(); };
-  $('#archivo').onchange = async e => {
-    const f = e.target.files[0]; e.target.value = '';
-    if (!f) return;
-    try { await componer(await leerImagen(f)); } catch (err) { aviso(err.message); }
-  };
+  $('#archivo').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (f) try { await componer(await leerImagen(f)); } catch (err) { aviso(err.message); } };
+  $('#archivoLogo').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) subirLogo(f); };
   $('#bSalir').onclick = salir;
-  $('#bLogo').onclick = () => {
-    if (ls.get('ak_logo') && confirm('Ya tenés un logo cargado en este equipo. ¿Volver al logo de fábrica?')) { ls.set('ak_logo', ''); return aviso('Se usará el logo de fábrica'); }
-    $('#archivoLogo').click();
-  };
-  $('#archivoLogo').onchange = e => {
-    const f = e.target.files[0]; e.target.value = '';
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => { ls.set('ak_logo', r.result); aviso('Logo guardado: se usará en las próximas fotos'); };
-    r.readAsDataURL(f);
-  };
+  const pintarTema = () => { $('#bTema').textContent = document.documentElement.dataset.tema === 'oscuro' ? '☀️' : '🌙'; };
+  $('#bTema').onclick = () => { const t = document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro'; document.documentElement.dataset.tema = t; try { localStorage.setItem('ak_tema', t); } catch (e) {} pintarTema(); };
+  pintarTema();
 
-  if (!A.api) vistaSinConector();
+  if (!A.api) $('#app').innerHTML = '<div class="tarjeta">Falta conectar la planilla (config.js → api).</div>';
   else if (S.token) cargar().catch(err => { aviso(err.message); vistaLogin(); });
   else vistaLogin();
   </script>
