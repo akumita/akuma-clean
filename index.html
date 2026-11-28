@@ -8,7 +8,12 @@
   <meta name="theme-color" content="#0b3b5c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="iconos/icono-192.png">
-  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <!-- iPhone: se instala desde Safari con "Agregar a inicio" y abre a pantalla completa -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Akuma Clean">
   <meta property="og:title" content="Akuma Clean · Catálogo">
   <meta property="og:description" content="Limpieza, bazar y tecnología. Pedí online.">
   <meta property="og:image" content="iconos/icono-512.png">
@@ -781,7 +786,31 @@
 
   let promptInstalar = null;
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('#bInstalar').hidden = false; });
-  $('#bInstalar').onclick = async () => { if (!promptInstalar) return; promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $('#bInstalar').hidden = true; };
+  // iPhone/iPad: no hay instalación automática; se muestran los pasos de Safari
+  const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const instalada = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (esIOS && !instalada) { $('#bInstalar').hidden = false; $('#bInstalar').textContent = '📲 Instalar en iPhone'; }
+  function pasosIOS() {
+    const fi = $('#ficha');
+    fi.dataset.codigo = '';
+    fi.innerHTML = `<div class="panel-cab"><h3>Instalar en iPhone</h3><button class="cerrar" data-cerrar>×</button></div>
+      <div class="ficha-cuerpo" style="font-size:16px;line-height:1.6">
+        <p>Queda con su ícono en tu pantalla y abre como una app. Es gratis y se actualiza sola.</p>
+        <ol style="padding-left:20px">
+          <li>Abrí esta página en <b>Safari</b>.</li>
+          <li>Tocá el botón <b>Compartir</b> <span style="display:inline-block;border:1.5px solid currentColor;border-radius:4px;padding:0 5px;font-size:13px">⬆</span> (abajo en el centro, o arriba en iPad).</li>
+          <li>Bajá y tocá <b>“Agregar a inicio”</b> ➕.</li>
+          <li>Tocá <b>Agregar</b>. ¡Listo! Buscá el ícono de <b>Akuma Clean</b>.</li>
+        </ol>
+        <button class="btn prim" data-cerrar>Entendido</button>
+      </div>`;
+    abrir(fi);
+  }
+  $('#bInstalar').onclick = async () => {
+    if (esIOS) return pasosIOS();
+    if (!promptInstalar) return;
+    promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $('#bInstalar').hidden = true;
+  };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
   // ---------- Inicio ----------

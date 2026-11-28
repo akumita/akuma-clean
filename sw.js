@@ -1,6 +1,6 @@
 // Service worker: la tienda abre aunque no haya señal (muestra la última versión vista).
-const VERSION = 'akuma-v5';
-const BASE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'datos/catalogo.json', 'iconos/icono-192.png', 'iconos/icono-512.png'];
+const VERSION = 'akuma-v6';
+const BASE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'datos/catalogo.json', 'iconos/icono-192.png', 'iconos/icono-512.png', 'iconos/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
