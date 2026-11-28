@@ -1,0 +1,58 @@
+# Arma el APK de la tienda (Trusted Web Activity) con Bubblewrap.
+# Se ejecuta a mano desde la pestaña Actions → "APK" → Run workflow. El APK queda en la Release "apk-latest".
+name: APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar Bubblewrap
+        run: npm install -g @bubblewrap/cli@1.23.0
+
+      - name: Preparar proyecto Android
+        env:
+          KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.bubblewrap
+          echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
+          mkdir app && cd app
+          echo "$KEYSTORE_B64" | base64 -d > android.keystore
+          # Versión = número de ejecución, para que cada APK nuevo se instale encima del anterior
+          jq --argjson code "${{ github.run_number }}" --arg name "1.0.${{ github.run_number }}" \
+            '.appVersionCode = $code | .appVersionName = $name' ../apk/twa-manifest.json > twa-manifest.json
+          yes | bubblewrap update --skipVersionUpgrade
+
+      - name: Compilar y firmar
+        working-directory: app
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASS }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.APK_KEYSTORE_PASS }}
+        run: |
+          yes | bubblewrap build --skipPwaValidation
+          ls -la
+          cp app-release-signed.apk ../AkumaClean.apk
+
+      - name: Publicar en la Release "apk-latest"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk-latest --yes --cleanup-tag || true
+          gh release create apk-latest AkumaClean.apk --title "Akuma Clean — app para Android (v1.0.${{ github.run_number }})" \
+            --notes "Descargá AkumaClean.apk desde el celular y abrilo para instalar (puede pedir permitir 'orígenes desconocidos')."

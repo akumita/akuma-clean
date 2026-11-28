@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Akuma Clean · Catálogo</title>
+  <meta name="description" content="Productos de limpieza, bazar y tecnología. Pedí por WhatsApp.">
+  <meta name="theme-color" content="#0b3b5c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <meta property="og:title" content="Akuma Clean · Catálogo">
+  <meta property="og:description" content="Limpieza, bazar y tecnología. Pedí por WhatsApp.">
+  <meta property="og:image" content="iconos/icono-512.png">
+  <style>
+    :root {
+      --azul: #0b3b5c; --azul2: #12507c; --agua: #19b5c9; --agua-claro: #e3f7fa;
+      --texto: #1b2733; --suave: #607080; --borde: #e2e8ee; --fondo: #f5f8fa; --blanco: #fff;
+      --ok: #16a34a; --radio: 16px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; cursor: pointer; }
+    input, textarea, select { font: inherit; }
+    .envoltura { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+
+    /* Cabecera */
+    header { background: linear-gradient(135deg, var(--azul), var(--azul2)); color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 12px rgba(0,0,0,.15); }
+    .barra { display: flex; align-items: center; gap: 12px; height: 62px; }
+    .marca { display: flex; align-items: center; gap: 10px; font-weight: 900; letter-spacing: .5px; font-size: 19px; white-space: nowrap; }
+    .marca .gota { width: 34px; height: 34px; border-radius: 50% 50% 50% 8px; transform: rotate(-45deg); background: var(--agua); display: grid; place-items: center; }
+    .marca .gota span { transform: rotate(45deg); font-size: 15px; }
+    .marca small { display: block; font-weight: 500; font-size: 11px; opacity: .8; letter-spacing: 0; }
+    .flex1 { flex: 1; }
+    .btn-carrito { position: relative; background: #fff; color: var(--azul); border: 0; border-radius: 999px; padding: 9px 16px; font-weight: 800; display: flex; gap: 6px; align-items: center; }
+    .btn-carrito .n { background: var(--agua); color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 7px; }
+    .busqueda { padding: 0 0 12px; }
+    .busqueda input { width: 100%; border: 0; border-radius: 12px; padding: 12px 14px; font-size: 16px; outline: none; }
+
+    /* Franja de acciones */
+    .acciones { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 8px; }
+    .accion { background: #fff; border: 1px solid var(--borde); border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 600; color: var(--azul); display: inline-flex; gap: 6px; align-items: center; }
+    .accion.verde { background: #e8f8ee; border-color: #bfe9cf; color: #11703a; }
+
+    /* Categorías */
+    .cats { position: sticky; top: 62px; z-index: 10; background: var(--fondo); padding: 10px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+    .cats::-webkit-scrollbar { display: none; }
+    .cat { flex: none; border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; color: var(--suave); }
+    .cat.on { background: var(--azul); border-color: var(--azul); color: #fff; }
+
+    /* Grilla */
+    h2.seccion { font-size: 20px; margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
+    h2.seccion small { font-size: 13px; color: var(--suave); font-weight: 500; }
+    .grilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (min-width: 640px) { .grilla { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 960px) { .grilla { grid-template-columns: repeat(4, 1fr); } }
+    .card { background: #fff; border-radius: var(--radio); overflow: hidden; border: 1px solid var(--borde); display: flex; flex-direction: column; }
+    .foto { aspect-ratio: 1; position: relative; background: var(--agua-claro); cursor: pointer; overflow: hidden; }
+    .foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--azul); text-align: center; padding: 10px; }
+    .ph .ico { font-size: 44px; }
+    .ph .sello { font-size: 10px; font-weight: 900; letter-spacing: 2px; opacity: .55; }
+    .info { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nombre { font-weight: 700; font-size: 14px; line-height: 1.25; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .pres { font-size: 12px; color: var(--suave); }
+    .pie { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 6px; }
+    .precio { font-weight: 900; font-size: 18px; color: var(--azul); }
+    .precio small { font-size: 11px; font-weight: 600; color: var(--suave); }
+    .mas { width: 38px; height: 38px; border-radius: 12px; border: 0; background: var(--agua); color: #fff; font-size: 22px; font-weight: 700; flex: none; }
+    .stepper { display: flex; align-items: center; background: var(--agua-claro); border-radius: 12px; }
+    .stepper button { width: 32px; height: 36px; border: 0; background: none; font-size: 20px; color: var(--azul); font-weight: 800; }
+    .stepper span { min-width: 18px; text-align: center; font-weight: 800; }
+    .vacio { text-align: center; color: var(--suave); padding: 50px 0; }
+
+    /* Paneles */
+    .velo { position: fixed; inset: 0; background: rgba(10,25,40,.5); z-index: 30; display: none; }
+    .velo.on { display: block; }
+    .panel { position: fixed; z-index: 40; background: #fff; transition: transform .22s ease; display: flex; flex-direction: column; }
+    .carrito { top: 0; right: 0; height: 100%; width: 100%; max-width: 420px; transform: translateX(100%); }
+    .carrito.on { transform: none; }
+    .ficha { left: 50%; bottom: 0; width: 100%; max-width: 560px; max-height: 92vh; border-radius: 20px 20px 0 0; transform: translate(-50%, 105%); overflow-y: auto; }
+    .ficha.on { transform: translate(-50%, 0); }
+    @media (min-width: 640px) { .ficha { top: 50%; bottom: auto; border-radius: 20px; transform: translate(-50%, -50%) scale(.96); opacity: 0; pointer-events: none; } .ficha.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; } }
+    .panel-cab { display: flex; align-items: center; padding: 16px 18px; border-bottom: 1px solid var(--borde); gap: 10px; }
+    .panel-cab h3 { margin: 0; flex: 1; font-size: 18px; }
+    .cerrar { border: 0; background: var(--fondo); width: 36px; height: 36px; border-radius: 50%; font-size: 20px; }
+    .panel-cuerpo { padding: 16px 18px; overflow-y: auto; flex: 1; }
+    .linea { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+    .linea .t { flex: 1; font-size: 14px; font-weight: 600; }
+    .linea .t small { display: block; color: var(--suave); font-weight: 500; }
+    .total { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; font-size: 15px; }
+    .total b { font-size: 24px; color: var(--azul); }
+    .campo { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; margin-top: 8px; font-size: 16px; background: #fff; }
+    .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .opcion { border: 1.5px solid var(--borde); border-radius: 12px; padding: 10px; font-size: 13px; text-align: center; background: #fff; font-weight: 600; }
+    .opcion.on { border-color: var(--agua); background: var(--agua-claro); color: var(--azul); }
+    .btn-wa { width: 100%; border: 0; border-radius: 14px; padding: 15px; background: #16a34a; color: #fff; font-weight: 800; font-size: 16px; margin-top: 14px; display: flex; gap: 8px; align-items: center; justify-content: center; }
+    .btn-wa:disabled { opacity: .6; }
+    .nota { font-size: 12px; color: var(--suave); text-align: center; margin-top: 8px; }
+    .ficha .foto { aspect-ratio: 4/3; }
+    .ficha .ph .ico { font-size: 70px; }
+    .ficha-cuerpo { padding: 16px 18px 22px; }
+    .ficha-cuerpo h3 { margin: 0 0 4px; font-size: 20px; }
+    .ficha .precio { font-size: 28px; }
+    .fila-botones { display: flex; gap: 8px; margin-top: 14px; }
+    .fila-botones button { flex: 1; border-radius: 14px; padding: 13px; font-weight: 800; border: 0; }
+    .b-prim { background: var(--azul); color: #fff; }
+    .b-sec { background: var(--fondo); color: var(--azul); }
+    .aviso { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--texto); color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 14px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; }
+    .aviso.on { opacity: 1; }
+    footer { text-align: center; color: var(--suave); font-size: 13px; padding: 40px 16px 60px; }
+    footer a { color: var(--azul); font-weight: 700; }
+
+    /* Versión para imprimir / PDF */
+    #impresion { display: none; }
+    @media print {
+      header, .acciones, .cats, #catalogo, footer, .velo, .panel, .aviso { display: none !important; }
+      body { background: #fff; }
+      #impresion { display: block; font-size: 11px; }
+      #impresion h1 { margin: 0; font-size: 22px; }
+      #impresion h2 { font-size: 13px; margin: 14px 0 4px; border-bottom: 2px solid #0b3b5c; color: #0b3b5c; break-after: avoid; }
+      #impresion table { width: 100%; border-collapse: collapse; }
+      #impresion td { padding: 3px 4px; border-bottom: 1px solid #ddd; }
+      #impresion td.r { text-align: right; font-weight: 700; white-space: nowrap; }
+      #impresion .cols { columns: 2; column-gap: 24px; }
+      #impresion .bloque { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="envoltura">
+      <div class="barra">
+        <div class="marca"><div class="gota"><span>✨</span></div><div>AKUMA CLEAN<small id="lema"></small></div></div>
+        <div class="flex1"></div>
+        <button class="btn-carrito" id="bCarrito" aria-label="Ver pedido">🛒 <span class="n" id="nCarrito">0</span></button>
+      </div>
+      <div class="busqueda"><input id="q" type="search" placeholder="Buscar: lavandina, termo, ventilador…" autocomplete="off"></div>
+    </div>
+  </header>
+
+  <main class="envoltura">
+    <div class="acciones">
+      <button class="accion verde" id="bCompartir">📲 Compartir catálogo</button>
+      <button class="accion" id="bPdf">📄 Descargar PDF</button>
+      <button class="accion" id="bInstalar" hidden>⬇️ Instalar app</button>
+    </div>
+    <nav class="cats" id="cats"></nav>
+    <div id="catalogo"><p class="vacio">Cargando catálogo…</p></div>
+  </main>
+
+  <footer>
+    <div>Pedidos y consultas: <a id="lWa" target="_blank" rel="noopener"></a></div>
+    <div style="margin-top:6px">Precios sujetos a stock · <span id="actualizado"></span></div>
+  </footer>
+
+  <section id="impresion"></section>
+
+  <div class="velo" id="velo"></div>
+
+  <aside class="panel carrito" id="carrito" aria-label="Tu pedido">
+    <div class="panel-cab"><h3>Tu pedido</h3><button class="cerrar" data-cerrar>×</button></div>
+    <div class="panel-cuerpo" id="carritoCuerpo"></div>
+  </aside>
+
+  <section class="panel ficha" id="ficha" aria-label="Producto"></section>
+
+  <div class="aviso" id="aviso"></div>
+
+  <script src="config.js"></script>
+  <script>
+  'use strict';
+  const A = window.AKUMA;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => new Intl.NumberFormat(A.locale, { style: 'currency', currency: A.moneda, maximumFractionDigits: 0 }).format(n || 0);
+  const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+  // Categorías: nombre visible, ícono y orden
+  const CATS = {
+    'PRODUCTOS DE LIMPIEZA': ['Limpieza', '🧴'], 'LIMPIEZA': ['Limpieza', '🧴'], 'GRANEL': ['A granel', '♻️'],
+    'BAZAR': ['Bazar', '🧉'], 'ELECTRODOMESTICOS': ['Electrodomésticos', '🔌'], 'ELECTRONICA': ['Tecnología', '📺'],
+    'HERRAMIENTAS': ['Herramientas', '🛠️'], 'PERFUMES': ['Perfumes', '🌸'], 'DIGITAL': ['Servicios digitales', '📡'],
+  };
+  const ORDEN = ['Limpieza', 'A granel', 'Bazar', 'Electrodomésticos', 'Tecnología', 'Herramientas', 'Perfumes', 'Servicios digitales'];
+  const MARCAS = ['Stanley', 'JBL', 'Oryx', 'Daewoo', 'Himpa', 'Legatus', 'Kingstar', 'Bigstar', 'Xades', 'Android', 'Alaxe', 'Seis',
+    'Quencher', 'Downy', 'PS3', 'Sony', 'Bluetooth', 'RGB', 'USB', 'HDMI', 'LED', 'TV', '4K', 'MP3', 'T9', 'GameStick', 'M15', 'PRO', 'Mega Express', 'Camun', 'Higienol', 'Papilo', 'AK47', 'HBL', 'OM'];
+
+  function nombreLindo(n) {
+    let s = String(n || '')
+      .replace(/\(?\b[Mm][Cc]\s?\d+[A-Za-z0-9]*\)?/g, '')
+      .replace(/\b(super\s+)?oferta\b/gi, '')
+      .replace(/\s+([,.)/])/g, '$1').replace(/\(\s*\)/g, '').replace(/\s{2,}/g, ' ').trim();
+    s = s.toLowerCase();
+    MARCAS.forEach(m => { s = s.replace(new RegExp('(^|[^a-záéíóúñ0-9])' + m.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-záéíóúñ0-9])', 'g'), '$1' + m); });
+    s = s.replace(/(\d)\s?litros\b/g, '$1 L');
+    s = s.replace(/(\d)\s?(lt|l|ml|gb|w|v|kg)\b/gi, (m, d, u) => d + ' ' + ({ lt: 'L', l: 'L', ml: 'ml', gb: 'GB', w: 'W', v: 'V', kg: 'kg' })[u.toLowerCase()]);
+    s = s.replace(/(\d{2,})\s?k\b/gi, '$1 kg');          // 40k → 40 kg (pero 4K de TV queda igual)
+    Object.keys(TILDES).forEach(w => { s = s.replace(new RegExp('(^|[^a-záéíóúñ])' + w + '(?![a-záéíóúñ])', 'g'), '$1' + TILDES[w]); });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  const TILDES = { jabon: 'jabón', liquido: 'líquido', termico: 'térmico', portatil: 'portátil', electrica: 'eléctrica', musica: 'música',
+    dias: 'días', alimentacion: 'alimentación', bebes: 'bebés', metalicas: 'metálicas', mastil: 'mástil', camara: 'cámara', lampara: 'lámpara',
+    monopatin: 'monopatín', arabes: 'árabes', automatico: 'automático', estereo: 'estéreo', frio: 'frío', comprensor: 'compresor',
+    humificador: 'humidificador', '62o': '620', acaroina: 'acaroína', 'f.silvestre': 'flores silvestres', 'acondicionado,humidificador': 'acondicionado, humidificador' };
+
+  function presentacion(p) {
+    if (p.granel) return 'Precio por litro · traé tu envase';
+    if (p.cat === 'Limpieza' && /(^|[^\d,.])5\s?(l|lt|litros)\b/i.test(p.presRaw + ' ' + p.nombreRaw)) {
+      p.nombre = p.nombre.replace(/\s*\b5\s?(L|litros)\b/i, '').trim();   // no repetir "5 L" en el nombre
+      return 'Bidón de 5 litros';
+    }
+    return p.presRaw || '';
+  }
+
+  const S = { productos: [], cat: '', q: '', carrito: LS.get('ak_carrito', {}), form: LS.get('ak_form', {}), entrega: 'RETIRO', actualizado: '' };
+
+  function normalizar(lista) {
+    return lista.map(r => {
+      const p = Array.isArray(r) ? { codigo: r[0], nombre: r[1], categoria: r[2], presentacion: r[3], unidad: r[4], precio: r[5], foto: r[6] || '' } : r;
+      const cat = CATS[String(p.categoria).toUpperCase()] || [String(p.categoria || 'Otros').toLowerCase().replace(/^./, c => c.toUpperCase()), '🛍️'];
+      const o = { codigo: String(p.codigo), nombreRaw: p.nombre, presRaw: p.presentacion || '', cat: cat[0], ico: cat[1], precio: Number(p.precio) || 0, foto: p.foto || '' };
+      o.granel = o.cat === 'A granel';
+      o.nombre = nombreLindo(p.nombre);
+      o.pres = presentacion(o);
+      o.buscar = (o.nombre + ' ' + o.cat + ' ' + o.pres).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+      return o;
+    }).filter(p => p.precio > 0);
+  }
+
+  async function cargar() {
+    let datos = null;
+    if (A.api) {
+      try {
+        const r = await fetch(A.api + '?accion=catalogo', { cache: 'no-store' });
+        const j = await r.json();
+        if (j.ok) datos = j.data;
+      } catch (e) { console.warn('Conector no disponible, uso la copia', e); }
+    }
+    if (!datos) datos = await (await fetch('datos/catalogo.json', { cache: 'no-cache' })).json();
+    S.productos = normalizar(datos.productos);
+    S.actualizado = datos.actualizado;
+    // Quitar del carrito lo que ya no existe
+    Object.keys(S.carrito).forEach(c => { if (!S.productos.some(p => p.codigo === c)) delete S.carrito[c]; });
+    render();
+    abrirDesdeEnlace();
+  }
+
+  // ---------- Render ----------
+  function categorias() {
+    const presentes = [...new Set(S.productos.map(p => p.cat))];
+    return presentes.sort((a, b) => (ORDEN.indexOf(a) + 1 || 99) - (ORDEN.indexOf(b) + 1 || 99));
+  }
+
+  function fotoHtml(p) {
+    return p.foto
+      ? `<img src="${esc(p.foto)}" alt="${esc(p.nombre)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ph',innerHTML:'<span class=ico>${p.ico}</span><span class=sello>AKUMA CLEAN</span>'}))">`
+      : `<div class="ph"><span class="ico">${p.ico}</span><span class="sello">AKUMA CLEAN</span></div>`;
+  }
+
+  function botonCantidad(p) {
+    const n = S.carrito[p.codigo] || 0;
+    return n ? `<div class="stepper"><button data-menos="${esc(p.codigo)}" aria-label="Quitar uno">−</button><span>${n}</span><button data-mas="${esc(p.codigo)}" aria-label="Agregar uno">+</button></div>`
+      : `<button class="mas" data-mas="${esc(p.codigo)}" aria-label="Agregar al pedido">+</button>`;
+  }
+
+  function cardHtml(p) {
+    return `<article class="card" id="p-${esc(p.codigo)}">
+      <div class="foto" data-ver="${esc(p.codigo)}">${fotoHtml(p)}</div>
+      <div class="info">
+        <div class="nombre" data-ver="${esc(p.codigo)}">${esc(p.nombre)}</div>
+        ${p.pres ? `<div class="pres">${esc(p.pres)}</div>` : ''}
+        <div class="pie"><div class="precio">${fmt(p.precio)}${p.granel ? '<small> /L</small>' : ''}</div><span data-slot="${esc(p.codigo)}">${botonCantidad(p)}</span></div>
+      </div></article>`;
+  }
+
+  function render() {
+    $('#cats').innerHTML = ['', ...categorias()].map(c => `<button class="cat ${S.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${c || 'Todo'}</button>`).join('');
+    const q = S.q.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const lista = S.productos.filter(p => (!S.cat || p.cat === S.cat) && (!q || q.split(/\s+/).every(t => p.buscar.includes(t))));
+    if (!lista.length) { $('#catalogo').innerHTML = '<p class="vacio">No encontramos productos con esa búsqueda.<br>Escribinos y te ayudamos.</p>'; }
+    else {
+      $('#catalogo').innerHTML = categorias().filter(c => lista.some(p => p.cat === c)).map(c => {
+        const items = lista.filter(p => p.cat === c);
+        return `<h2 class="seccion">${items[0].ico} ${esc(c)} <small>${items.length}</small></h2><div class="grilla">${items.map(cardHtml).join('')}</div>`;
+      }).join('');
+    }
+    renderContador();
+    $('#actualizado').textContent = S.actualizado ? 'Actualizado ' + S.actualizado : '';
+  }
+
+  function refrescarBoton(codigo) {
+    const p = S.productos.find(x => x.codigo === codigo);
+    document.querySelectorAll(`[data-slot="${CSS.escape(codigo)}"]`).forEach(el => { el.innerHTML = botonCantidad(p); });
+  }
+
+  function renderContador() {
+    const n = Object.values(S.carrito).reduce((s, x) => s + x, 0);
+    $('#nCarrito').textContent = n;
+  }
+
+  // ---------- Carrito ----------
+  function cambiar(codigo, d) {
+    const n = Math.max(0, (S.carrito[codigo] || 0) + d);
+    if (n) S.carrito[codigo] = n; else delete S.carrito[codigo];
+    LS.set('ak_carrito', S.carrito);
+    refrescarBoton(codigo); renderContador();
+    if ($('#carrito').classList.contains('on')) renderCarrito();
+    if ($('#ficha').classList.contains('on') && $('#ficha').dataset.codigo === codigo) verProducto(codigo);
+    if (d > 0) aviso('Agregado al pedido');
+  }
+
+  function lineas() {
+    return Object.keys(S.carrito).map(c => ({ p: S.productos.find(x => x.codigo === c), n: S.carrito[c] })).filter(l => l.p);
+  }
+
+  function renderCarrito() {
+    const ls = lineas();
+    const total = ls.reduce((s, l) => s + l.p.precio * l.n, 0);
+    const f = S.form;
+    $('#carritoCuerpo').innerHTML = !ls.length
+      ? '<p class="vacio">Tu pedido está vacío.<br>Tocá el <b>+</b> en los productos.</p>'
+      : `${ls.map(l => `<div class="linea"><div class="t">${esc(l.p.nombre)}<small>${fmt(l.p.precio)}${l.p.granel ? ' por litro' : ''}</small></div>
+          <div class="stepper"><button data-menos="${esc(l.p.codigo)}">−</button><span>${l.n}</span><button data-mas="${esc(l.p.codigo)}">+</button></div></div>`).join('')}
+        <div class="total"><span>Total estimado</span><b>${fmt(total)}</b></div>
+        <input class="campo" id="fNombre" placeholder="Tu nombre *" value="${esc(f.nombre)}" autocomplete="name">
+        <input class="campo" id="fTel" placeholder="Tu teléfono (opcional)" value="${esc(f.telefono)}" inputmode="tel" autocomplete="tel">
+        <div class="opciones">
+          <button class="opcion ${S.entrega === 'RETIRO' ? 'on' : ''}" data-entrega="RETIRO">🏠 Retiro</button>
+          <button class="opcion ${S.entrega === 'ENVIO' ? 'on' : ''}" data-entrega="ENVIO">🚚 Envío</button>
+        </div>
+        ${S.entrega === 'ENVIO' ? `<input class="campo" id="fDir" placeholder="Dirección o localidad para el envío" value="${esc(f.direccion)}" autocomplete="street-address">` : ''}
+        <textarea class="campo" id="fNotas" rows="2" placeholder="Comentarios (fragancia, color, horario…)">${esc(f.notas)}</textarea>
+        <button class="btn-wa" id="bEnviar">💬 Enviar pedido por WhatsApp</button>
+        <p class="nota">No se cobra nada ahora: te respondemos para confirmar stock, pago y entrega.</p>`;
+    ['fNombre:nombre', 'fTel:telefono', 'fDir:direccion', 'fNotas:notas'].forEach(par => {
+      const [id, k] = par.split(':');
+      const el = document.getElementById(id);
+      if (el) el.oninput = () => { S.form[k] = el.value; LS.set('ak_form', S.form); };
+    });
+    const b = $('#bEnviar');
+    if (b) b.onclick = enviarPedido;
+  }
+
+  async function enviarPedido() {
+    const ls = lineas();
+    if (!S.form.nombre || !S.form.nombre.trim()) { aviso('Escribí tu nombre'); $('#fNombre').focus(); return; }
+    if (S.entrega === 'ENVIO' && !(S.form.direccion || '').trim()) { aviso('Escribí la dirección del envío'); $('#fDir').focus(); return; }
+    const total = ls.reduce((s, l) => s + l.p.precio * l.n, 0);
+    // La ventana de WhatsApp se abre en el mismo toque (si no, el navegador la bloquea)
+    const ventana = window.open('', '_blank');
+    let numero = '';
+    if (A.api) {
+      $('#bEnviar').disabled = true;
+      try {
+        const r = await fetch(A.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({
+          accion: 'pedido', pedido: { nombre: S.form.nombre, telefono: S.form.telefono, entrega: S.entrega, direccion: S.form.direccion, notas: S.form.notas,
+            items: ls.map(l => ({ codigo: l.p.codigo, cantidad: l.n })) } }) });
+        const j = await r.json();
+        if (j.ok) numero = j.data.id;
+      } catch (e) { console.warn('No se pudo registrar el pedido en la planilla; se envía igual por WhatsApp', e); }
+      $('#bEnviar').disabled = false;
+    }
+    const msg = `Hola ${A.negocio}! Quiero hacer este pedido${numero ? ' (N° ' + numero + ')' : ''}:\n\n` +
+      ls.map(l => `• ${l.n} × ${l.p.nombre}${l.p.granel ? ' (litros a granel)' : l.p.pres ? ' (' + l.p.pres.toLowerCase() + ')' : ''} — ${fmt(l.p.precio * l.n)}`).join('\n') +
+      `\n\n*Total estimado: ${fmt(total)}*\n` +
+      `Entrega: ${S.entrega === 'ENVIO' ? 'Envío a ' + S.form.direccion : 'Retiro'}\n` +
+      `Nombre: ${S.form.nombre}${S.form.telefono ? '\nTeléfono: ' + S.form.telefono : ''}${S.form.notas ? '\nComentarios: ' + S.form.notas : ''}`;
+    const url = 'https://wa.me/' + A.whatsapp + '?text=' + encodeURIComponent(msg);
+    if (ventana) ventana.location.href = url; else location.href = url;
+    S.carrito = {}; LS.set('ak_carrito', S.carrito);
+    render(); cerrarTodo();
+    aviso('¡Listo! Terminá de enviar el mensaje en WhatsApp');
+  }
+
+  // ---------- Ficha de producto ----------
+  function verProducto(codigo) {
+    const p = S.productos.find(x => x.codigo === codigo);
+    if (!p) return;
+    const fi = $('#ficha');
+    fi.dataset.codigo = codigo;
+    fi.innerHTML = `<div class="panel-cab"><h3>${esc(p.cat)}</h3><button class="cerrar" data-cerrar>×</button></div>
+      <div class="foto">${fotoHtml(p)}</div>
+      <div class="ficha-cuerpo">
+        <h3>${esc(p.nombre)}</h3>
+        ${p.pres ? `<div class="pres">${esc(p.pres)}</div>` : ''}
+        <div class="precio" style="margin-top:8px">${fmt(p.precio)}${p.granel ? '<small> por litro</small>' : ''}</div>
+        <div class="fila-botones">
+          <button class="b-sec" data-compartir="${esc(p.codigo)}">📲 Compartir</button>
+          ${S.carrito[codigo] ? `<button class="b-prim" data-ir-carrito>Ver pedido (${S.carrito[codigo]})</button>` : `<button class="b-prim" data-mas="${esc(p.codigo)}">Agregar al pedido</button>`}
+        </div>
+      </div>`;
+    abrir(fi);
+    history.replaceState(null, '', '#p=' + encodeURIComponent(codigo));
+  }
+
+  function abrirDesdeEnlace() {
+    const m = location.hash.match(/^#p=(.+)$/);
+    if (m) verProducto(decodeURIComponent(m[1]));
+  }
+
+  // ---------- Compartir / PDF ----------
+  const urlBase = () => location.href.split('#')[0];
+  async function compartir(texto, url) {
+    if (navigator.share) { try { await navigator.share({ title: A.negocio, text: texto, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url), '_blank');
+  }
+
+  function armarImpresion() {
+    const fecha = new Date().toLocaleDateString(A.locale);
+    $('#impresion').innerHTML = `<h1>✨ AKUMA CLEAN — Catálogo</h1><div>${esc(A.lema)} · Pedidos: ${esc(A.telefonoVisible)} · ${esc(fecha)}</div><div class="cols">` +
+      categorias().map(c => `<div class="bloque"><h2>${esc(c)}</h2><table>${S.productos.filter(p => p.cat === c).map(p =>
+        `<tr><td>${esc(p.nombre)}${p.pres ? ' <span style="color:#777">· ' + esc(p.pres) + '</span>' : ''}</td><td class="r">${fmt(p.precio)}${p.granel ? '/L' : ''}</td></tr>`).join('')}</table></div>`).join('') +
+      `</div><p style="margin-top:12px;color:#777">Precios sujetos a stock. Catálogo online: ${esc(urlBase())}</p>`;
+  }
+
+  // ---------- Paneles ----------
+  function abrir(panel) { $('#velo').classList.add('on'); panel.classList.add('on'); }
+  function cerrarTodo() {
+    $('#velo').classList.remove('on');
+    document.querySelectorAll('.panel.on').forEach(p => p.classList.remove('on'));
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+  let tAviso;
+  function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('on'), 1800); }
+
+  // ---------- Eventos ----------
+  document.addEventListener('click', e => {
+    const t = e.target.closest('[data-mas],[data-menos],[data-ver],[data-cat],[data-cerrar],[data-entrega],[data-compartir],[data-ir-carrito]');
+    if (!t) return;
+    if (t.dataset.mas) return cambiar(t.dataset.mas, 1);
+    if (t.dataset.menos) return cambiar(t.dataset.menos, -1);
+    if (t.dataset.ver) return verProducto(t.dataset.ver);
+    if (t.dataset.cat !== undefined) { S.cat = t.dataset.cat; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t.dataset.cerrar !== undefined) return cerrarTodo();
+    if (t.dataset.entrega) { S.entrega = t.dataset.entrega; return renderCarrito(); }
+    if (t.dataset.irCarrito !== undefined) { cerrarTodo(); renderCarrito(); return abrir($('#carrito')); }
+    if (t.dataset.compartir) {
+      const p = S.productos.find(x => x.codigo === t.dataset.compartir);
+      return compartir(`${p.nombre} — ${fmt(p.precio)} en ${A.negocio}`, urlBase() + '#p=' + encodeURIComponent(p.codigo));
+    }
+  });
+  $('#velo').onclick = cerrarTodo;
+  $('#bCarrito').onclick = () => { renderCarrito(); abrir($('#carrito')); };
+  $('#q').oninput = e => { S.q = e.target.value; render(); };
+  $('#bCompartir').onclick = () => compartir(`🛍️ Catálogo de ${A.negocio}: ${A.lema.toLowerCase()}. Mirá los precios y pedí por WhatsApp 👇`, urlBase());
+  $('#bPdf').onclick = () => { armarImpresion(); setTimeout(() => window.print(), 50); };
+  window.addEventListener('beforeprint', armarImpresion);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarTodo(); });
+  window.addEventListener('hashchange', () => { if (S.productos.length) abrirDesdeEnlace(); });
+
+  let promptInstalar = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); promptInstalar = e; $('#bInstalar').hidden = false; });
+  $('#bInstalar').onclick = async () => { if (!promptInstalar) return; promptInstalar.prompt(); await promptInstalar.userChoice; promptInstalar = null; $('#bInstalar').hidden = true; };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+  $('#lema').textContent = A.lema;
+  const lw = $('#lWa'); lw.textContent = A.telefonoVisible; lw.href = 'https://wa.me/' + A.whatsapp;
+  cargar().catch(e => { $('#catalogo').innerHTML = `<p class="vacio">No se pudo cargar el catálogo. Revisá tu conexión.<br><small>${esc(e.message)}</small></p>`; });
+  </script>
+</body>
+</html>

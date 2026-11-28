@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Akuma Clean · Fotos</title>
+  <meta name="theme-color" content="#0b3b5c">
+  <link rel="icon" href="iconos/icono-192.png">
+  <style>
+    :root { --azul: #0b3b5c; --agua: #19b5c9; --borde: #e2e8ee; --fondo: #f5f8fa; --suave: #607080; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: #1b2733; }
+    button, input, select { font: inherit; }
+    header { background: var(--azul); color: #fff; padding: 14px 16px; display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 5; }
+    header b { flex: 1; }
+    header button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 10px; padding: 7px 12px; }
+    .caja { max-width: 760px; margin: 0 auto; padding: 16px; }
+    .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 18px; }
+    .inp { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; font-size: 16px; }
+    .btn { border: 0; border-radius: 12px; padding: 12px 16px; font-weight: 700; background: var(--azul); color: #fff; }
+    .btn.sec { background: #fff; color: var(--azul); border: 1px solid var(--borde); }
+    .btn:disabled { opacity: .5; }
+    .filtros { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+    .filtros .inp { flex: 1; min-width: 180px; }
+    .chip { border: 1px solid var(--borde); background: #fff; border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
+    .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+    .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .p { background: #fff; border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; cursor: pointer; }
+    .p .img { aspect-ratio: 1; background: #e3f7fa; display: grid; place-items: center; font-size: 34px; position: relative; }
+    .p .img img { width: 100%; height: 100%; object-fit: cover; }
+    .p .img .falta { position: absolute; top: 6px; left: 6px; background: #fde68a; color: #92400e; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
+    .p .t { padding: 8px 10px; font-size: 13px; font-weight: 600; line-height: 1.25; }
+    .p .t small { display: block; color: var(--suave); font-weight: 500; }
+    .modal { position: fixed; inset: 0; background: rgba(10,25,40,.6); display: none; align-items: flex-end; justify-content: center; z-index: 20; }
+    .modal.on { display: flex; }
+    .hoja { background: #fff; width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 94vh; overflow-y: auto; }
+    @media (min-width: 640px) { .modal { align-items: center; } .hoja { border-radius: 20px; } }
+    canvas { width: 100%; border-radius: 14px; background: #eef3f6; display: block; }
+    .fila { display: flex; gap: 8px; margin-top: 12px; }
+    .fila .btn { flex: 1; }
+    .muted { color: var(--suave); font-size: 13px; }
+    .err { color: #b91c1c; font-size: 14px; }
+    .aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1b2733; color: #fff; padding: 10px 16px; border-radius: 12px; opacity: 0; transition: .2s; z-index: 30; }
+    .aviso.on { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header><b>📷 Fotos del catálogo</b><button id="bLogo" hidden>Mi logo</button><button id="bSalir" hidden>Salir</button></header>
+  <div class="caja" id="app"></div>
+
+  <div class="modal" id="modal"><div class="hoja" id="hoja"></div></div>
+  <input type="file" id="archivo" accept="image/*" capture="environment" hidden>
+  <input type="file" id="archivoLogo" accept="image/png,image/*" hidden>
+  <div class="aviso" id="aviso"></div>
+
+  <script src="config.js"></script>
+  <script>
+  'use strict';
+  const A = window.AKUMA;
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
+  const S = { token: ls.get('ak_fotos_token'), productos: [], filtro: 'sin', q: '', actual: null, img: null };
+  const TAM = 1000; // lado de la foto final (cuadrada)
+
+  function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); setTimeout(() => a.classList.remove('on'), 2200); }
+
+  async function api(accion, datos) {
+    const r = await fetch(A.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ accion, token: S.token }, datos || {})) });
+    const j = await r.json();
+    if (!j.ok) {
+      if (j.error === 'SESION_VENCIDA') { salir(); throw new Error('La sesión venció. Ingresá de nuevo.'); }
+      throw new Error(j.error);
+    }
+    return j.data;
+  }
+
+  // ---------- Pantallas ----------
+  function vistaSinConector() {
+    $('#app').innerHTML = `<div class="tarjeta"><h2>Falta conectar la planilla</h2>
+      <p>Para subir fotos hay que instalar el conector (apps-script/Tienda.gs) y poner su URL en <b>config.js</b> → <code>api</code>.</p>
+      <p class="muted">Las instrucciones están en apps-script/LEEME.md del repositorio.</p></div>`;
+  }
+
+  function vistaLogin() {
+    $('#bSalir').hidden = true; $('#bLogo').hidden = true;
+    $('#app').innerHTML = `<form class="tarjeta" id="fLogin"><h2 style="margin-top:0">Ingresá con tu PIN</h2>
+      <p class="muted">Es el PIN del panel de fotos (lo muestra setup() en el conector).</p>
+      <input class="inp" id="pin" type="password" inputmode="numeric" autocomplete="current-password" placeholder="PIN" autofocus>
+      <p class="err" id="err"></p><button class="btn" style="width:100%">Entrar</button></form>`;
+    $('#fLogin').onsubmit = async e => {
+      e.preventDefault();
+      try { S.token = (await api('login', { pin: $('#pin').value })).token; ls.set('ak_fotos_token', S.token); await cargar(); }
+      catch (err) { $('#err').textContent = err.message; }
+    };
+  }
+
+  async function cargar() {
+    $('#app').innerHTML = '<p class="muted">Cargando productos…</p>';
+    S.productos = await api('productos');
+    $('#bSalir').hidden = false; $('#bLogo').hidden = false;
+    vistaLista();
+  }
+
+  function vistaLista() {
+    const sin = S.productos.filter(p => !p.foto).length;
+    const q = S.q.toLowerCase();
+    const lista = S.productos.filter(p => (S.filtro === 'todos' || (S.filtro === 'sin' ? !p.foto : p.foto)) && (!q || (p.nombre + ' ' + p.categoria).toLowerCase().includes(q)));
+    $('#app').innerHTML = `
+      <div class="tarjeta"><b>${S.productos.length - sin} de ${S.productos.length}</b> productos tienen foto. Tocá uno para sacarle o elegir una foto: se recorta cuadrada, se le pone tu logo y se sube sola.</div>
+      <div class="filtros">
+        <input class="inp" id="q" placeholder="Buscar producto…" value="${esc(S.q)}">
+        <button class="chip ${S.filtro === 'sin' ? 'on' : ''}" data-f="sin">Sin foto (${sin})</button>
+        <button class="chip ${S.filtro === 'con' ? 'on' : ''}" data-f="con">Con foto</button>
+        <button class="chip ${S.filtro === 'todos' ? 'on' : ''}" data-f="todos">Todos</button>
+      </div>
+      <div class="grilla">${lista.map(p => `<div class="p" data-c="${esc(p.codigo)}">
+        <div class="img">${p.foto ? `<img src="${esc(p.foto)}" loading="lazy" alt="">` : '📷<span class="falta">Sin foto</span>'}</div>
+        <div class="t">${esc(p.nombre)}<small>${esc(p.categoria)}${p.precio ? '' : ' · sin precio'}</small></div></div>`).join('') || '<p class="muted">Nada para mostrar.</p>'}</div>`;
+    $('#q').oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; vistaLista(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
+  }
+
+  function abrirProducto(codigo) {
+    S.actual = S.productos.find(p => p.codigo === codigo);
+    S.img = null;
+    $('#hoja').innerHTML = `<h3 style="margin:0 0 4px">${esc(S.actual.nombre)}</h3><p class="muted" style="margin:0 0 12px">${esc(S.actual.categoria)}</p>
+      ${S.actual.foto ? `<img src="${esc(S.actual.foto)}" style="width:100%;border-radius:14px" alt="">` : ''}
+      <canvas id="lienzo" width="${TAM}" height="${TAM}" ${S.actual.foto ? 'hidden' : ''}></canvas>
+      <div class="fila"><button class="btn" id="bFoto">📷 ${S.actual.foto ? 'Cambiar foto' : 'Sacar / elegir foto'}</button></div>
+      <div class="fila" id="filaGuardar" hidden><button class="btn sec" id="bOtra">Elegir otra</button><button class="btn" id="bGuardar">✅ Guardar</button></div>
+      ${S.actual.foto ? '<div class="fila"><button class="btn sec" id="bQuitar">Quitar foto</button></div>' : ''}
+      <div class="fila"><button class="btn sec" id="bCerrar">Cerrar</button></div>`;
+    if (!S.actual.foto) dibujarVacio();
+    $('#modal').classList.add('on');
+    $('#bFoto').onclick = () => $('#archivo').click();
+    $('#bCerrar').onclick = cerrar;
+    if ($('#bQuitar')) $('#bQuitar').onclick = quitar;
+  }
+
+  function cerrar() { $('#modal').classList.remove('on'); }
+
+  function dibujarVacio() {
+    const ctx = $('#lienzo').getContext('2d');
+    ctx.fillStyle = '#eef3f6'; ctx.fillRect(0, 0, TAM, TAM);
+    ctx.fillStyle = '#607080'; ctx.font = '600 42px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Tocá "Sacar / elegir foto"', TAM / 2, TAM / 2);
+  }
+
+  // ---------- Foto: recorte cuadrado + logo ----------
+  function leerImagen(file) {
+    return new Promise((ok, mal) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => { URL.revokeObjectURL(url); ok(img); };
+      img.onerror = () => mal(new Error('No pude leer la foto.'));
+      img.src = url;
+    });
+  }
+
+  function cargarLogo() {
+    return new Promise(ok => {
+      const guardado = ls.get('ak_logo');
+      const img = new Image();
+      img.onload = () => ok(img);
+      img.onerror = () => ok(null);
+      img.src = guardado || 'iconos/icono-192.png';
+    });
+  }
+
+  async function componer(foto) {
+    const c = $('#lienzo');
+    c.hidden = false;
+    const ctx = c.getContext('2d');
+    // Recorte centrado al cuadrado (como se ve en la tienda)
+    const lado = Math.min(foto.naturalWidth, foto.naturalHeight);
+    const sx = (foto.naturalWidth - lado) / 2, sy = (foto.naturalHeight - lado) / 2;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, TAM, TAM);
+    ctx.drawImage(foto, sx, sy, lado, lado, 0, 0, TAM, TAM);
+    // Logo en la esquina inferior derecha, sobre una placa redondeada
+    const logo = await cargarLogo();
+    const pad = 28, alto = 120;
+    if (logo) {
+      const ancho = Math.min(380, alto * logo.naturalWidth / logo.naturalHeight);
+      const x = TAM - ancho - pad, y = TAM - alto - pad;
+      ctx.save(); ctx.globalAlpha = 0.92; ctx.fillStyle = '#fff';
+      redondeado(ctx, x - 12, y - 12, ancho + 24, alto + 24, 22); ctx.fill(); ctx.restore();
+      ctx.drawImage(logo, x, y, ancho, alto);
+    } else {
+      ctx.fillStyle = 'rgba(11,59,92,.88)'; redondeado(ctx, TAM - 380, TAM - 110, 352, 82, 20); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = '900 40px system-ui'; ctx.textAlign = 'center'; ctx.fillText('AKUMA CLEAN', TAM - 204, TAM - 55);
+    }
+    $('#filaGuardar').hidden = false;
+    $('#bFoto').parentElement.hidden = true;
+  }
+
+  function redondeado(ctx, x, y, w, h, r) {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  }
+
+  async function guardar() {
+    const b = $('#bGuardar'); b.disabled = true; b.textContent = 'Subiendo…';
+    try {
+      const datos = $('#lienzo').toDataURL('image/jpeg', 0.82);
+      const r = await api('subirFoto', { codigo: S.actual.codigo, imagen: datos });
+      S.actual.foto = r.url + '&v=' + Date.now();
+      aviso('Foto guardada ✅');
+      cerrar(); vistaLista();
+    } catch (err) { aviso(err.message); b.disabled = false; b.textContent = '✅ Guardar'; }
+  }
+
+  async function quitar() {
+    if (!confirm('¿Quitar la foto de este producto?')) return;
+    try { await api('quitarFoto', { codigo: S.actual.codigo }); S.actual.foto = ''; aviso('Foto quitada'); cerrar(); vistaLista(); }
+    catch (err) { aviso(err.message); }
+  }
+
+  function salir() { S.token = ''; ls.set('ak_fotos_token', ''); vistaLogin(); }
+
+  // ---------- Eventos ----------
+  document.addEventListener('click', e => {
+    const f = e.target.closest('[data-f]'); if (f) { S.filtro = f.dataset.f; return vistaLista(); }
+    const p = e.target.closest('[data-c]'); if (p) return abrirProducto(p.dataset.c);
+    if (e.target.id === 'bGuardar') return guardar();
+    if (e.target.id === 'bOtra') return $('#archivo').click();
+  });
+  $('#modal').onclick = e => { if (e.target.id === 'modal') cerrar(); };
+  $('#archivo').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try { await componer(await leerImagen(f)); } catch (err) { aviso(err.message); }
+  };
+  $('#bSalir').onclick = salir;
+  $('#bLogo').onclick = () => {
+    if (ls.get('ak_logo') && confirm('Ya tenés un logo cargado en este equipo. ¿Volver al logo de fábrica?')) { ls.set('ak_logo', ''); return aviso('Se usará el logo de fábrica'); }
+    $('#archivoLogo').click();
+  };
+  $('#archivoLogo').onchange = e => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { ls.set('ak_logo', r.result); aviso('Logo guardado: se usará en las próximas fotos'); };
+    r.readAsDataURL(f);
+  };
+
+  if (!A.api) vistaSinConector();
+  else if (S.token) cargar().catch(err => { aviso(err.message); vistaLogin(); });
+  else vistaLogin();
+  </script>
+</body>
+</html>
