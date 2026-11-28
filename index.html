@@ -59,9 +59,6 @@
     .franja { margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; font-size: 13px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; line-height: 1.35; }
     .franja .x { margin-left: auto; background: none !important; padding: 2px 6px !important; font-size: 15px; opacity: .7; }
     [hidden] { display: none !important; }
-    .menu { position: fixed; top: 60px; right: 12px; z-index: 35; background: var(--card); border: 1px solid var(--borde); border-radius: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); padding: 6px; min-width: 220px; display: flex; flex-direction: column; }
-    .menu button, .menu a { text-align: left; background: none; border: 0; padding: 12px; border-radius: 10px; font-size: 15px; color: var(--texto); text-decoration: none; font-weight: 600; }
-    .menu button:active, .menu a:active, .menu button:hover, .menu a:hover { background: var(--fondo); }
     .barra-pedido { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 25; border: 0; border-radius: 999px; padding: 13px 20px; background: var(--azul); color: #fff; font-size: 15px; box-shadow: 0 6px 24px rgba(0,0,0,.3); display: flex; gap: 8px; align-items: center; white-space: nowrap; max-width: calc(100% - 32px); }
     [data-tema="oscuro"] .barra-pedido { background: #1d6a9e; }
     .franja.may { background: #fff7e0; color: #7a5300; border: 1px solid #f6dc8f; }
@@ -70,10 +67,6 @@
     [data-tema="oscuro"] .franja.ok { background: #10321f; color: #8fe0ad; border-color: #1d5734; }
     .franja button { border: 0; border-radius: 999px; padding: 6px 12px; font-weight: 700; background: rgba(0,0,0,.08); }
 
-    .cats { position: sticky; top: 64px; z-index: 10; background: var(--fondo); padding: 10px 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-    .cats::-webkit-scrollbar { display: none; }
-    .cat { flex: none; border: 1px solid var(--borde); background: var(--card); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; color: var(--suave); }
-    .cat.on { background: var(--azul); border-color: var(--azul); color: #fff; }
 
     h2.seccion { font-size: 20px; margin: 26px 0 12px; display: flex; align-items: center; gap: 8px; }
     h2.seccion small { font-size: 13px; color: var(--suave); font-weight: 500; }
@@ -112,6 +105,16 @@
     .panel { position: fixed; z-index: 40; background: var(--card); color: var(--texto); transition: transform .22s ease, opacity .22s; display: flex; flex-direction: column; }
     .lateral { top: 0; right: 0; height: 100%; width: 100%; max-width: 440px; transform: translateX(100%); }
     .lateral.on { transform: none; }
+    .lateral.izq { left: 0; right: auto; max-width: 320px; transform: translateX(-100%); }
+    .lateral.izq.on { transform: none; }
+    .cat-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 0; background: none; padding: 13px 12px; border-radius: 12px; font-size: 16px; font-weight: 600; color: var(--texto); text-decoration: none; }
+    .cat-item:hover, .cat-item:active { background: var(--fondo); }
+    .cat-item.on { background: var(--agua-claro); color: var(--acento); }
+    .cat-item .ic { width: 28px; text-align: center; font-size: 20px; }
+    .cat-item .cnt { margin-left: auto; font-size: 13px; color: var(--suave); font-weight: 700; }
+    .menu-sep { margin: 14px 12px 6px; font-size: 12px; font-weight: 800; letter-spacing: .5px; color: var(--suave); text-transform: uppercase; }
+    .filtro-activo { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; border: 0; border-radius: 999px; padding: 8px 14px; background: var(--azul); color: #fff; font-weight: 700; font-size: 14px; }
+    [data-tema="oscuro"] .filtro-activo { background: #1d6a9e; }
     .ficha { left: 50%; bottom: 0; width: 100%; max-width: 560px; max-height: 92vh; border-radius: 20px 20px 0 0; transform: translate(-50%, 105%); overflow-y: auto; }
     .ficha.on { transform: translate(-50%, 0); }
     @media (min-width: 640px) { .ficha { top: 50%; bottom: auto; border-radius: 20px; transform: translate(-50%, -50%) scale(.96); opacity: 0; pointer-events: none; } .ficha.on { transform: translate(-50%, -50%); opacity: 1; pointer-events: auto; } }
@@ -192,11 +195,11 @@
   <header>
     <div class="envoltura">
       <div class="barra">
+        <button class="ico-btn" id="bHamb" aria-label="Categorías y opciones" title="Categorías" style="font-size:20px">☰</button>
         <div class="marca" id="marca"><div class="gota"><span>✨</span></div><div>AKUMA CLEAN<small id="lema"></small></div></div>
         <div class="flex1"></div>
         <button class="ico-btn" id="bCuenta" aria-label="Mi cuenta">👤<span class="txt" id="txtCuenta">Ingresar</span></button>
         <button class="ico-btn btn-carrito" id="bCarrito" aria-label="Ver pedido">🛒 <span class="n" id="nCarrito">0</span></button>
-        <button class="ico-btn" id="bMenu" aria-label="Más opciones" title="Más opciones" style="font-size:20px">⋯</button>
       </div>
       <div class="busqueda"><input id="q" type="search" placeholder="Buscar: lavandina, termo, ventilador…" autocomplete="off"></div>
     </div>
@@ -205,7 +208,7 @@
   <main class="envoltura">
     <div id="franja"></div>
     <div style="height:4px"></div>
-    <nav class="cats" id="cats"></nav>
+    <div id="filtroActivo"></div>
     <div id="catalogo"><p class="vacio">Cargando catálogo…</p></div>
   </main>
 
@@ -215,19 +218,24 @@
     <div style="margin-top:6px"><a href="privacidad.html">Política de privacidad</a></div>
   </footer>
 
-  <div class="menu" id="menu" hidden>
-    <button id="bCompartir">📲 Compartir catálogo</button>
-    <button id="bPdf">📄 Catálogo en PDF</button>
-    <button id="bInstalar" hidden>⬇️ Instalar app</button>
-    <button id="bTema">🌙 Modo oscuro</button>
-    <a href="privacidad.html">🔒 Privacidad</a>
-  </div>
   <button class="barra-pedido" id="barraPedido" hidden>🛒 <span id="barraTxt"></span> <b>Ver pedido ›</b></button>
   <section id="impresion"></section>
   <div class="velo" id="velo"></div>
   <aside class="panel lateral" id="carrito" aria-label="Tu pedido">
     <div class="panel-cab"><h3>Tu pedido</h3><button class="cerrar" data-cerrar>×</button></div>
     <div class="panel-cuerpo" id="carritoCuerpo"></div>
+  </aside>
+  <aside class="panel lateral izq" id="menuCats" aria-label="Categorías">
+    <div class="panel-cab"><h3>Categorías</h3><button class="cerrar" data-cerrar>×</button></div>
+    <div class="panel-cuerpo" style="padding:8px 10px 24px">
+      <div id="listaCats"></div>
+      <div class="menu-sep">Más opciones</div>
+      <button class="cat-item" id="bCompartir"><span class="ic">📲</span>Compartir catálogo</button>
+      <button class="cat-item" id="bPdf"><span class="ic">📄</span>Catálogo en PDF</button>
+      <button class="cat-item" id="bInstalar" hidden><span class="ic">⬇️</span>Instalar app</button>
+      <button class="cat-item" id="bTema"><span class="ic">🌙</span>Modo oscuro</button>
+      <a class="cat-item" href="privacidad.html"><span class="ic">🔒</span>Privacidad</a>
+    </div>
   </aside>
   <aside class="panel lateral" id="cuenta" aria-label="Mi cuenta">
     <div class="panel-cab"><h3 id="cuentaTitulo">Mi cuenta</h3><button class="cerrar" data-cerrar>×</button></div>
@@ -395,8 +403,16 @@
     $('#franja').innerHTML = h;
   }
 
+  /** Menú ☰: lista de categorías con ícono y cantidad, y etiqueta del filtro elegido arriba del catálogo. */
+  function renderMenuCats() {
+    const icono = c => (S.productos.find(p => p.cat === c) || {}).ico || '🛍️';
+    const item = (c, ic, n) => `<button class="cat-item ${S.cat === c ? 'on' : ''}" data-cat="${esc(c)}"><span class="ic">${ic}</span>${esc(c || 'Todos los productos')}<span class="cnt">${n}</span></button>`;
+    $('#listaCats').innerHTML = item('', '🏠', S.productos.length) + categorias().map(c => item(c, icono(c), S.productos.filter(p => p.cat === c).length)).join('');
+    $('#filtroActivo').innerHTML = S.cat ? `<button class="filtro-activo" data-cat="">${icono(S.cat)} ${esc(S.cat)} <span aria-label="Ver todo">✕</span></button>` : '';
+  }
+
   function render() {
-    $('#cats').innerHTML = ['', ...categorias()].map(c => `<button class="cat ${S.cat === c ? 'on' : ''}" data-cat="${esc(c)}">${c || 'Todo'}</button>`).join('');
+    renderMenuCats();
     const q = S.q.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const lista = S.productos.filter(p => (!S.cat || p.cat === S.cat) && (!q || q.split(/\s+/).every(t => p.buscar.includes(t))));
     // Destacados y ofertas arriba (solo en la vista general, sin búsqueda ni categoría)
@@ -757,7 +773,7 @@
 
   // ---------- Paneles ----------
   function abrir(panel) { cerrarMenu(); document.querySelectorAll('.panel.on').forEach(p => { if (p !== panel) p.classList.remove('on'); }); $('#velo').classList.add('on'); panel.classList.add('on'); $('#barraPedido').hidden = true; }
-  function cerrarMenu() { $('#menu').hidden = true; }
+  function cerrarMenu() {}
   function cerrarTodo() {
     $('#velo').classList.remove('on');
     document.querySelectorAll('.panel.on').forEach(p => p.classList.remove('on'));
@@ -770,7 +786,7 @@
   function aplicarTema(t) {
     document.documentElement.dataset.tema = t;
     try { localStorage.setItem('ak_tema', t); } catch (e) {}
-    $('#bTema').textContent = t === 'oscuro' ? '☀️ Modo claro' : '🌙 Modo oscuro';
+    $('#bTema').innerHTML = t === 'oscuro' ? '<span class="ic">☀️</span>Modo claro' : '<span class="ic">🌙</span>Modo oscuro';
     $('#bTema').setAttribute('aria-label', t === 'oscuro' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
     document.querySelector('meta[name="theme-color"]').content = t === 'oscuro' ? '#0d1620' : '#0b3b5c';
   }
@@ -778,8 +794,6 @@
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
     // Menú ⋯: se abre/cierra con su botón y se cierra al tocar afuera o elegir una opción
-    if (e.target.closest('#bMenu')) { $('#menu').hidden = !$('#menu').hidden; return; }
-    if (!$('#menu').hidden && (!e.target.closest('#menu') || e.target.closest('#menu button, #menu a'))) cerrarMenu();
     if (e.target.closest('[data-cerrar-franja]')) { LS.set('ak_franja_off', true); return renderFranja(); }
     if (e.target.closest('#barraPedido')) { renderCarrito(); return abrir($('#carrito')); }
     const t = e.target.closest('[data-mas],[data-menos],[data-ver],[data-cat],[data-cerrar],[data-entrega],[data-compartir],[data-ir-carrito],[data-abrir-cuenta],[data-vista],[data-ver-remito],[data-preremito],[data-wa-pedido]');
@@ -787,7 +801,7 @@
     if (t.dataset.mas) return cambiar(t.dataset.mas, 1);
     if (t.dataset.menos) return cambiar(t.dataset.menos, -1);
     if (t.dataset.ver) return verProducto(t.dataset.ver);
-    if (t.dataset.cat !== undefined) { S.cat = t.dataset.cat; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (t.dataset.cat !== undefined) { const desdeMenu = !!t.closest('#menuCats'); S.cat = t.dataset.cat; render(); if (desdeMenu) cerrarTodo(); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     if (t.dataset.cerrar !== undefined) return cerrarTodo();
     if (t.dataset.entrega) { S.entrega = t.dataset.entrega; return renderCarrito(); }
     if (t.dataset.irCarrito !== undefined) { renderCarrito(); return abrir($('#carrito')); }
@@ -804,10 +818,12 @@
   $('#velo').onclick = cerrarTodo;
   $('#bCarrito').onclick = () => { renderCarrito(); abrir($('#carrito')); };
   $('#bCuenta').onclick = () => abrirCuenta(S.sesion ? 'perfil' : 'ingresar');
+  $('#bHamb').onclick = () => { renderMenuCats(); abrir($('#menuCats')); };
   $('#bTema').onclick = () => aplicarTema(document.documentElement.dataset.tema === 'oscuro' ? 'claro' : 'oscuro');
   $('#q').oninput = e => { S.q = e.target.value; render(); };
-  $('#bCompartir').onclick = () => compartir(`🛍️ Catálogo de ${A.negocio}: ${A.lema.toLowerCase()}. Mirá los precios y pedí online 👇`, urlBase());
-  $('#bPdf').onclick = () => { $('#impresion').innerHTML = catalogoPdfHtml(); setTimeout(() => window.print(), 50); };
+  $('#bCompartir').onclick = () => { cerrarTodo(); compartirCatalogo(); };
+  const compartirCatalogo = () => compartir(`🛍️ Catálogo de ${A.negocio}: ${A.lema.toLowerCase()}. Mirá los precios y pedí online 👇`, urlBase());
+  $('#bPdf').onclick = () => { cerrarTodo(); $('#impresion').innerHTML = catalogoPdfHtml(); setTimeout(() => window.print(), 300); };
   window.addEventListener('beforeprint', () => { if (!S.imprimiendoRemito) $('#impresion').innerHTML = catalogoPdfHtml(); });
   window.addEventListener('afterprint', () => { S.imprimiendoRemito = false; });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarTodo(); });
@@ -820,7 +836,7 @@
   // iPhone/iPad: no hay instalación automática; se muestran los pasos de Safari
   const esIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const instalada = enApp;
-  if (esIOS && !instalada) { $('#bInstalar').hidden = false; $('#bInstalar').textContent = '📲 Instalar en iPhone'; }
+  if (esIOS && !instalada) { $('#bInstalar').hidden = false; $('#bInstalar').innerHTML = '<span class="ic">📲</span>Instalar en iPhone'; }
   function pasosIOS() {
     const fi = $('#ficha');
     fi.dataset.codigo = '';
