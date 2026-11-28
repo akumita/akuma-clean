@@ -30,6 +30,9 @@ jobs:
         env:
           KEYSTORE_B64: ${{ secrets.APK_KEYSTORE_B64 }}
         run: |
+          # Bubblewrap valida el SDK buscando la carpeta antigua "tools": apunta a las cmdline-tools actuales
+          [ -e "$ANDROID_HOME/tools" ] || ln -s "$ANDROID_HOME/cmdline-tools/latest" "$ANDROID_HOME/tools"
+          ls "$ANDROID_HOME"
           mkdir -p ~/.bubblewrap
           echo "{\"jdkPath\":\"$JAVA_HOME\",\"androidSdkPath\":\"$ANDROID_HOME\"}" > ~/.bubblewrap/config.json
           mkdir app && cd app
