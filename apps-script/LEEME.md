@@ -8,7 +8,7 @@ Es un proyecto **aparte** de tu panel de gestión. **No modifica su código.**
 | **Agrega filas** en `Pedidos` | Una por pedido web, con `origen = web` y `estado = nuevo`, en el mismo formato que tu panel → aparece para preparar |
 | **Agrega filas** en `Clientes` | Una por cliente que se registra (`origen = web`, `tipoPrecio = minorista`) |
 | **Edita** | Solo el `tipoPrecio` de un cliente cuando apruebas o quitas el acceso mayorista |
-| **Hojas propias** | `CuentasWeb` (usuarios; las contraseñas se guardan cifradas, nunca en texto), `WebFotos`, `PedidosWeb` (copia de respaldo de cada pedido) |
+| **Hojas propias** | `CuentasWeb` (usuarios; las contraseñas se guardan cifradas, nunca en texto), `WebFotos`, `PedidosWeb` (copia de respaldo de cada pedido), `WebExtras` (ocultos, destacados, ofertas, descripciones), `WebConfig` (aviso, pausa, pedido mínimo, horario) |
 
 No toca tus fórmulas, la caja, el stock ni los pedidos existentes. El stock se sigue descontando desde tu panel cuando preparas o entregas el pedido, como siempre.
 
@@ -47,3 +47,14 @@ La tienda detecta sola la versión 2 y activa las cuentas. Mientras no actualice
 
 - **Los emails con códigos no llegan:** revisa spam. El límite de Gmail es de unos 100 emails por día.
 - **El pedido no aparece en tu panel:** mira la hoja `PedidosWeb`. Ahí queda siempre la copia, con el número de pedido.
+
+## Panel de la tienda (`…/panel-fotos.html`)
+
+| Pestaña | Para qué |
+|---|---|
+| 🏠 Inicio | Pedidos web de hoy y de la semana, por preparar, clientes nuevos, solicitudes mayoristas, más vendidos |
+| 📦 Pedidos | Pedidos web con cliente, productos y total. WhatsApp o email al cliente y hoja de preparación para imprimir. El **estado se cambia en tu panel de siempre**, así se descuenta el stock |
+| 🛍️ Productos | Ocultar o mostrar en la web, ⭐ destacar, precio de oferta con vencimiento y descripción |
+| 👥 Clientes | Registrados en la web; dar o quitar acceso mayorista |
+| 📷 Fotos | Sacar o subir la foto de cada producto (se recorta y se le pone tu logo) |
+| ⚙️ Ajustes | Pausar pedidos, aviso arriba de la tienda, horario, pedido mínimo, logo, cartel con QR para imprimir |

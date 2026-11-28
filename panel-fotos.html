@@ -8,29 +8,41 @@
   <meta name="theme-color" content="#0b3b5c">
   <link rel="icon" href="iconos/icono-192.png">
   <script>(function () { var t; try { t = localStorage.getItem('ak_tema'); } catch (e) {} if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'; document.documentElement.dataset.tema = t; })();</script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
   <style>
     :root { --azul: #0b3b5c; --agua: #19b5c9; --borde: #e2e8ee; --fondo: #f5f8fa; --suave: #607080; --card: #fff; --texto: #1b2733; --acento: #0b3b5c; --claro: #e3f7fa; }
     [data-tema="oscuro"] { --borde: #243545; --fondo: #0d1620; --suave: #9fb0c0; --card: #142231; --texto: #e6edf3; --acento: #7fd9e6; --claro: #12313f; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
-    button, input, select { font: inherit; color: inherit; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--acento); }
     header { background: var(--azul); color: #fff; padding: 12px 16px; display: flex; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 5; }
     header b { flex: 1; }
-    header button { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 10px; padding: 7px 11px; }
-    .caja { max-width: 820px; margin: 0 auto; padding: 16px; }
+    header button, header a { background: rgba(255,255,255,.15); color: #fff; border: 0; border-radius: 10px; padding: 7px 11px; text-decoration: none; font-size: 14px; }
+    .caja { max-width: 900px; margin: 0 auto; padding: 16px; }
     .tarjeta { background: var(--card); border: 1px solid var(--borde); border-radius: 16px; padding: 16px; margin-bottom: 12px; }
-    .inp { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 12px; font-size: 16px; background: var(--card); }
-    .btn { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 700; background: var(--azul); color: #fff; }
+    .inp { width: 100%; border: 1px solid var(--borde); border-radius: 12px; padding: 11px; font-size: 16px; background: var(--card); }
+    label.lbl { display: block; font-size: 12px; font-weight: 700; color: var(--suave); margin: 12px 0 4px; }
+    .btn { border: 0; border-radius: 12px; padding: 11px 16px; font-weight: 700; background: var(--azul); color: #fff; cursor: pointer; }
+    [data-tema="oscuro"] .btn { background: #1d6a9e; }
     .btn.sec { background: var(--card); color: var(--acento); border: 1px solid var(--borde); }
-    .btn.ok { background: #16a34a; } .btn.no { background: #dc2626; }
+    .btn.ok { background: #16a34a; } .btn.no { background: #dc2626; } .btn.chico { padding: 7px 11px; font-size: 13px; }
     .btn:disabled { opacity: .5; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
-    .tabs button { flex: 1; border: 1px solid var(--borde); background: var(--card); border-radius: 12px; padding: 10px; font-weight: 700; color: var(--suave); }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tabs button { flex: none; border: 1px solid var(--borde); background: var(--card); border-radius: 12px; padding: 9px 13px; font-weight: 700; color: var(--suave); cursor: pointer; }
     .tabs button.on { background: var(--azul); color: #fff; border-color: var(--azul); }
     .tabs .n { background: #f59e0b; color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
-    .filtros { display: flex; gap: 8px; margin: 12px 0; flex-wrap: wrap; }
+    .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { background: var(--card); border: 1px solid var(--borde); border-radius: 14px; padding: 12px; cursor: default; }
+    .kpi[data-ir] { cursor: pointer; }
+    .kpi .v { font-size: 24px; font-weight: 900; color: var(--acento); }
+    .kpi .t { font-size: 12px; color: var(--suave); font-weight: 600; }
+    .kpi.alerta .v { color: #d97706; }
+    .filtros { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
     .filtros .inp { flex: 1; min-width: 180px; }
-    .chip { border: 1px solid var(--borde); background: var(--card); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 14px; }
+    .chip { border: 1px solid var(--borde); background: var(--card); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
     .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
     .grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
     .p { background: var(--card); border: 1px solid var(--borde); border-radius: 14px; overflow: hidden; cursor: pointer; }
@@ -39,30 +51,63 @@
     .p .img .falta { position: absolute; top: 6px; left: 6px; background: #fde68a; color: #92400e; font-size: 11px; font-weight: 800; border-radius: 999px; padding: 2px 8px; }
     .p .t { padding: 8px 10px; font-size: 13px; font-weight: 600; line-height: 1.25; }
     .p .t small { display: block; color: var(--suave); font-weight: 500; }
+    .fila-prod { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--borde); }
+    .fila-prod img, .fila-prod .mini { width: 48px; height: 48px; border-radius: 10px; object-fit: cover; background: var(--claro); display: grid; place-items: center; flex: none; }
+    .fila-prod .d { flex: 1; min-width: 0; font-size: 14px; }
+    .fila-prod .d small { color: var(--suave); }
+    .tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 3px; }
+    .tag { font-size: 11px; font-weight: 800; border-radius: 999px; padding: 1px 8px; }
+    .t-ocu { background: #e5e7eb; color: #374151; } .t-des { background: #fef3c7; color: #92400e; } .t-of { background: #fee2e2; color: #991b1b; } .t-may { background: #ede9fe; color: #5b21b6; }
+    .pedido { background: var(--card); border: 1px solid var(--borde); border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .pedido .cab { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .pedido ul { margin: 8px 0; padding-left: 18px; font-size: 14px; }
+    .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 800; }
+    .b-nuevo { background: #dbeafe; color: #1e40af; } .b-preparacion { background: #fef3c7; color: #92400e; } .b-listo { background: #ede9fe; color: #5b21b6; }
+    .b-encamino { background: #cffafe; color: #155e75; } .b-entregado { background: #dcfce7; color: #166534; } .b-cancelado { background: #fee2e2; color: #991b1b; }
+    .b-pendiente { background: #fef3c7; color: #92400e; } .b-aprobado { background: #dcfce7; color: #166534; } .b-rechazado { background: #fee2e2; color: #991b1b; } .b-no { background: var(--claro); color: var(--suave); }
     .modal { position: fixed; inset: 0; background: rgba(10,25,40,.6); display: none; align-items: flex-end; justify-content: center; z-index: 20; }
     .modal.on { display: flex; }
-    .hoja { background: var(--card); width: 100%; max-width: 520px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 94vh; overflow-y: auto; }
+    .hoja { background: var(--card); width: 100%; max-width: 540px; border-radius: 20px 20px 0 0; padding: 18px; max-height: 94vh; overflow-y: auto; }
     @media (min-width: 640px) { .modal { align-items: center; } .hoja { border-radius: 20px; } }
     canvas { width: 100%; border-radius: 14px; background: #eef3f6; display: block; }
     .fila { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .fila .btn { flex: 1; }
     .muted { color: var(--suave); font-size: 13px; }
     .err { color: #dc2626; font-size: 14px; }
+    .switch { display: flex; align-items: center; gap: 10px; padding: 10px 0; cursor: pointer; }
+    .switch input { width: 20px; height: 20px; }
     .sol { display: flex; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
     .sol .d { flex: 1; min-width: 200px; font-size: 14px; }
-    .badge { display: inline-block; border-radius: 999px; padding: 2px 9px; font-size: 12px; font-weight: 800; }
-    .b-pendiente { background: #fef3c7; color: #92400e; } .b-aprobado { background: #dcfce7; color: #166534; } .b-rechazado { background: #fee2e2; color: #991b1b; }
     .logo-actual { max-width: 260px; max-height: 140px; background: #fff; border-radius: 12px; padding: 10px; border: 1px solid var(--borde); }
-    .aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1b2733; color: #fff; padding: 10px 16px; border-radius: 12px; opacity: 0; transition: .2s; z-index: 30; }
+    .barra { height: 8px; background: var(--claro); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .barra span { display: block; height: 100%; background: var(--agua); }
+    .aviso { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: #1b2733; color: #fff; padding: 10px 16px; border-radius: 12px; opacity: 0; transition: .2s; z-index: 30; max-width: 90vw; text-align: center; }
     .aviso.on { opacity: 1; }
+    #impresion { display: none; }
+    @media print {
+      header, .caja, .modal, .aviso { display: none !important; }
+      body { background: #fff; color: #111; }
+      #impresion { display: block; }
+    }
+    .doc { font-size: 13px; color: #111; }
+    .doc h1 { margin: 0 0 4px; font-size: 22px; }
+    .doc table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    .doc td, .doc th { border-bottom: 1px solid #ccc; padding: 6px; text-align: left; }
+    .doc .check { width: 26px; height: 26px; border: 2px solid #333; display: inline-block; border-radius: 4px; }
+    .cartel { text-align: center; padding: 30px; font-family: system-ui, sans-serif; color: #0b3b5c; }
+    .cartel img.logo { max-height: 120px; max-width: 70%; }
+    .cartel h1 { font-size: 34px; margin: 18px 0 6px; }
+    .cartel .qr img { width: 320px; height: 320px; image-rendering: pixelated; }
+    .cartel .url { font-size: 18px; font-weight: 700; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <header><b>⚙️ Panel de la tienda</b><button id="bTema" title="Claro / oscuro">🌙</button><button id="bSalir" hidden>Salir</button></header>
+  <header><b>⚙️ Panel de la tienda</b><a href="./" target="_blank" title="Ver la tienda">🛍️ Tienda</a><button id="bTema" title="Claro / oscuro">🌙</button><button id="bSalir" hidden>Salir</button></header>
   <div class="caja" id="app"></div>
   <div class="modal" id="modal"><div class="hoja" id="hoja"></div></div>
   <input type="file" id="archivo" accept="image/*" capture="environment" hidden>
   <input type="file" id="archivoLogo" accept="image/png,image/jpeg,image/webp" hidden>
+  <section id="impresion"></section>
   <div class="aviso" id="aviso"></div>
 
   <script src="config.js"></script>
@@ -71,9 +116,14 @@
   const A = window.AKUMA;
   const $ = s => document.querySelector(s);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => new Intl.NumberFormat(A.locale, { style: 'currency', currency: A.moneda, maximumFractionDigits: 0 }).format(n || 0);
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
-  const S = { token: ls.get('ak_fotos_token'), tab: 'fotos', productos: [], logo: '', logoDatos: null, solicitudes: null, filtro: 'sin', q: '', actual: null };
+  const S = { token: ls.get('ak_fotos_token'), tab: ls.get('ak_panel_tab') || 'inicio', v2: false,
+    resumen: null, pedidos: null, diasPedidos: 30, filtroPedidos: 'activos', admin: null, filtroProd: 'todos', qProd: '',
+    productos: [], logo: '', logoDatos: null, solicitudes: null, filtro: 'sin', q: '', actual: null, ajustes: null };
   const TAM = 1000;
+  const urlTienda = () => new URL('./', location.href).href;
+  const ESTADOS = { nuevo: 'Nuevo', preparacion: 'En preparación', listo: 'Listo', encamino: 'En camino', entregado: 'Entregado', cancelado: 'Cancelado' };
 
   function aviso(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('on'); setTimeout(() => a.classList.remove('on'), 2400); }
 
@@ -82,12 +132,13 @@
     const j = await r.json();
     if (!j.ok) {
       if (j.error === 'SESION_VENCIDA') { salir(); throw new Error('La sesión venció. Ingresá de nuevo.'); }
+      if (j.error === 'Acción no soportada.') throw new Error('Actualizá el conector (Tienda.gs) para usar esta sección.');
       throw new Error(j.error);
     }
     return j.data;
   }
 
-  // ---------- Pantallas ----------
+  // ---------- Ingreso ----------
   function vistaLogin() {
     $('#bSalir').hidden = true;
     $('#app').innerHTML = `<form class="tarjeta" id="fLogin"><h2 style="margin-top:0">Ingresá con tu PIN</h2>
@@ -103,25 +154,189 @@
 
   async function cargar() {
     $('#app').innerHTML = '<p class="muted">Cargando…</p>';
+    try { const j = await (await fetch(A.api + '?accion=ping', { cache: 'no-store' })).json(); S.v2 = !!(j.ok && j.data.version >= 2); } catch (e) {}
     const r = await api('productos');
-    S.productos = r.productos || r;    // compatible con el conector v1
+    S.productos = r.productos || r;
     S.logo = r.logo || '';
     $('#bSalir').hidden = false;
-    api('solicitudes').then(s => { S.solicitudes = s; render(); }).catch(() => {});
+    if (!S.v2 && !['fotos'].includes(S.tab)) S.tab = 'fotos';
+    if (S.v2) api('solicitudes').then(s => { S.solicitudes = s; render(); }).catch(() => {});
     render();
   }
 
+  function irA(tab) { S.tab = tab; ls.set('ak_panel_tab', tab); render(); window.scrollTo(0, 0); }
+
   function render() {
     const pend = (S.solicitudes || []).filter(s => s.estado === 'pendiente').length;
-    const tabs = `<div class="tabs">
-      <button class="${S.tab === 'fotos' ? 'on' : ''}" data-tab="fotos">📷 Fotos</button>
-      <button class="${S.tab === 'mayoristas' ? 'on' : ''}" data-tab="mayoristas">👥 Clientes${pend ? `<span class="n">${pend}</span>` : ''}</button>
-      <button class="${S.tab === 'logo' ? 'on' : ''}" data-tab="logo">🎨 Logo</button></div>`;
-    if (S.tab === 'fotos') vistaFotos(tabs);
-    else if (S.tab === 'mayoristas') vistaMayoristas(tabs);
-    else vistaLogo(tabs);
+    const porPrep = S.resumen ? S.resumen.porPreparar : 0;
+    const t = (k, txt, n) => `<button class="${S.tab === k ? 'on' : ''}" data-tab="${k}">${txt}${n ? `<span class="n">${n}</span>` : ''}</button>`;
+    const tabs = `<div class="tabs">${t('inicio', '🏠 Inicio')}${t('pedidos', '📦 Pedidos', porPrep)}${t('productos', '🛍️ Productos')}${t('clientes', '👥 Clientes', pend)}${t('fotos', '📷 Fotos')}${t('ajustes', '⚙️ Ajustes')}</div>`;
+    if (!S.v2 && S.tab !== 'fotos') {
+      $('#app').innerHTML = tabs + '<div class="tarjeta"><b>Falta actualizar el conector.</b><p>Esta sección funciona con la versión 2 de <code>Tienda.gs</code>. Seguí los pasos de <i>apps-script/LEEME.md</i>: pegar el código nuevo, ejecutar <b>setup</b> y hacer <b>Nueva versión</b>.</p></div>';
+      return;
+    }
+    ({ inicio: vistaInicio, pedidos: vistaPedidos, productos: vistaProductos, clientes: vistaClientes, fotos: vistaFotos, ajustes: vistaAjustes })[S.tab](tabs);
   }
 
+  // ---------- Inicio ----------
+  async function vistaInicio(tabs) {
+    if (!S.resumen) {
+      $('#app').innerHTML = tabs + '<p class="muted">Cargando resumen…</p>';
+      try { S.resumen = await api('resumen'); } catch (e) { $('#app').innerHTML = tabs + `<p class="err">${esc(e.message)}</p>`; return; }
+      return render();
+    }
+    const r = S.resumen;
+    const k = (v, t, ir, alerta) => `<div class="kpi ${alerta ? 'alerta' : ''}" ${ir ? `data-ir="${ir}"` : ''}><div class="v">${v}</div><div class="t">${t}</div></div>`;
+    const maxV = Math.max(1, ...r.masVendidos.map(m => m.cantidad));
+    $('#app').innerHTML = tabs + `
+      ${!r.tiendaAbierta ? '<div class="tarjeta" style="border-color:#fecaca"><b>⏸️ La tienda está pausada</b>: no recibe pedidos. <button class="btn chico" data-ir="ajustes">Reabrir</button></div>' : ''}
+      <div class="kpis">
+        ${k(r.hoy.pedidos, 'Pedidos web hoy · ' + fmt(r.hoy.total), 'pedidos')}
+        ${k(r.semana.pedidos, 'Últimos 7 días · ' + fmt(r.semana.total), 'pedidos')}
+        ${k(r.porPreparar, 'Por preparar', 'pedidos', r.porPreparar > 0)}
+        ${k(r.clientes, 'Clientes web (' + r.clientesNuevos + ' nuevos en 7 días)', 'clientes')}
+        ${k(r.solicitudes, 'Piden acceso mayorista', 'clientes', r.solicitudes > 0)}
+        ${k(r.sinFoto, 'Productos sin foto de ' + r.productos, 'fotos', r.sinFoto > 0)}
+      </div>
+      <div class="tarjeta"><b>🏆 Más vendidos en la web (7 días)</b>
+        ${r.masVendidos.length ? r.masVendidos.map(m => `<div style="margin-top:10px;font-size:14px">${esc(m.nombre)} <span class="muted">· ${m.cantidad} u. · ${fmt(m.total)}</span>
+          <div class="barra"><span style="width:${Math.round(m.cantidad / maxV * 100)}%"></span></div></div>`).join('') : '<p class="muted">Todavía no hay ventas web esta semana.</p>'}</div>
+      <div class="tarjeta"><b>Accesos rápidos</b><div class="fila">
+        <button class="btn sec" data-ir="ajustes">📣 Cambiar el aviso</button>
+        <button class="btn sec" data-ir="productos">🏷️ Poner una oferta</button>
+        <button class="btn sec" id="bCartelRapido">🖨️ Cartel con QR</button>
+        <button class="btn sec" id="bCompartirRapido">📲 Compartir tienda</button></div></div>
+      <p class="muted" style="text-align:center"><button class="btn sec chico" id="bRefrescar">↻ Actualizar</button></p>`;
+    $('#bRefrescar').onclick = () => { S.resumen = null; render(); };
+    $('#bCartelRapido').onclick = imprimirCartel;
+    $('#bCompartirRapido').onclick = compartirTienda;
+  }
+
+  // ---------- Pedidos web ----------
+  async function vistaPedidos(tabs) {
+    if (!S.pedidos) {
+      $('#app').innerHTML = tabs + '<p class="muted">Cargando pedidos…</p>';
+      try { S.pedidos = await api('pedidosWeb', { dias: S.diasPedidos }); } catch (e) { $('#app').innerHTML = tabs + `<p class="err">${esc(e.message)}</p>`; return; }
+      return render();
+    }
+    const activos = ['nuevo', 'preparacion', 'listo', 'encamino'];
+    const lista = S.pedidos.filter(p => S.filtroPedidos === 'todos' || (S.filtroPedidos === 'activos' ? activos.includes(p.estado) : !activos.includes(p.estado)));
+    $('#app').innerHTML = tabs + `
+      <div class="tarjeta muted" style="font-size:14px">Estos pedidos ya están en tu panel (hoja Pedidos, origen "web"). <b>Cambiá el estado desde tu panel de siempre</b>, así se descuenta el stock y se registra la caja como siempre.</div>
+      <div class="filtros">
+        <button class="chip ${S.filtroPedidos === 'activos' ? 'on' : ''}" data-fp="activos">Por preparar / en curso</button>
+        <button class="chip ${S.filtroPedidos === 'cerrados' ? 'on' : ''}" data-fp="cerrados">Entregados / cancelados</button>
+        <button class="chip ${S.filtroPedidos === 'todos' ? 'on' : ''}" data-fp="todos">Todos</button>
+        <select class="inp" id="dias" style="max-width:150px"><option value="7">7 días</option><option value="30">30 días</option><option value="90">90 días</option></select>
+        <button class="btn sec chico" id="bRecargarPed">↻</button>
+      </div>
+      ${lista.length ? lista.map((p, i) => `<div class="pedido">
+        <div class="cab"><b>N° ${esc(p.numero)}</b><span class="badge b-${esc(p.estado)}">${esc(ESTADOS[p.estado] || p.estado)}</span>
+          ${p.tipoPrecio === 'mayorista' ? '<span class="tag t-may">MAYORISTA</span>' : ''}<span style="flex:1"></span><b>${fmt(p.total)}</b></div>
+        <div class="muted">${esc(new Date(p.fecha).toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' }))} · ${esc(p.cliente)}${p.telefono ? ' · ' + esc(p.telefono) : ''}</div>
+        <ul>${p.items.map(it => `<li>${esc(it.cantidad)} × ${esc(it.nombre)}${it.presentacion ? ' <span class="muted">(' + esc(it.presentacion) + ')</span>' : ''} — ${fmt(it.cantidad * it.precio)}</li>`).join('')}</ul>
+        ${p.notas ? `<div class="muted">📝 ${esc(p.notas.replace(/^\[Pedido web\] · /, ''))}</div>` : ''}
+        <div class="fila">
+          ${p.telefono ? `<a class="btn ok chico" target="_blank" href="https://wa.me/${esc(waNum(p.telefono))}?text=${encodeURIComponent('Hola ' + p.cliente.split(' ')[0] + '! Te escribimos de ' + A.negocio + ' por tu pedido N° ' + p.numero + '.')}">💬 WhatsApp</a>` : ''}
+          ${p.email ? `<a class="btn sec chico" href="mailto:${esc(p.email)}?subject=${encodeURIComponent('Tu pedido N° ' + p.numero + ' en ' + A.negocio)}">✉️ Email</a>` : ''}
+          <button class="btn sec chico" data-preparar="${i}">🖨️ Hoja de preparación</button></div></div>`).join('')
+      : '<div class="tarjeta">No hay pedidos web en este filtro.</div>'}`;
+    $('#dias').value = String(S.diasPedidos);
+    $('#dias').onchange = e => { S.diasPedidos = Number(e.target.value); S.pedidos = null; render(); };
+    $('#bRecargarPed').onclick = () => { S.pedidos = null; S.resumen = null; render(); };
+    S._listaPedidos = lista;
+  }
+
+  function waNum(t) { let d = String(t).replace(/\D/g, '').replace(/^0+/, ''); if (d.length <= 10) d = '549' + d; return d; }
+
+  function imprimirPreparacion(p) {
+    $('#impresion').innerHTML = `<div class="doc"><h1>Hoja de preparación · Pedido N° ${esc(p.numero)}</h1>
+      <div>${esc(p.cliente)}${p.telefono ? ' · ' + esc(p.telefono) : ''} · ${esc(new Date(p.fecha).toLocaleString('es-AR'))}${p.tipoPrecio === 'mayorista' ? ' · <b>MAYORISTA</b>' : ''}</div>
+      ${p.notas ? `<div style="margin-top:6px"><b>Notas:</b> ${esc(p.notas.replace(/^\[Pedido web\] · /, ''))}</div>` : ''}
+      <table><thead><tr><th>✓</th><th>Cant.</th><th>Producto</th><th>Presentación</th></tr></thead><tbody>
+      ${p.items.map(it => `<tr><td><span class="check"></span></td><td><b style="font-size:16px">${esc(it.cantidad)}</b></td><td>${esc(it.nombre)}</td><td>${esc(it.presentacion || '')}</td></tr>`).join('')}
+      </tbody></table><p style="margin-top:20px">Total: <b>${fmt(p.total)}</b> · Preparó: ____________________</p></div>`;
+    window.print();
+  }
+
+  // ---------- Productos ----------
+  async function vistaProductos(tabs) {
+    if (!S.admin) {
+      $('#app').innerHTML = tabs + '<p class="muted">Cargando productos…</p>';
+      try { S.admin = await api('productosAdmin'); } catch (e) { $('#app').innerHTML = tabs + `<p class="err">${esc(e.message)}</p>`; return; }
+      return render();
+    }
+    const q = S.qProd.toLowerCase();
+    const f = S.filtroProd;
+    const lista = S.admin.filter(p => (!q || (p.nombre + ' ' + p.categoria).toLowerCase().includes(q)) &&
+      (f === 'todos' || (f === 'ocultos' && p.oculto) || (f === 'destacados' && p.destacado) || (f === 'ofertas' && p.oferta) || (f === 'sinprecio' && !p.precio)));
+    const n = k => S.admin.filter(p => (k === 'ocultos' && p.oculto) || (k === 'destacados' && p.destacado) || (k === 'ofertas' && p.oferta) || (k === 'sinprecio' && !p.precio)).length;
+    $('#app').innerHTML = tabs + `
+      <div class="tarjeta muted" style="font-size:14px">Precios, nombres y stock se cargan en tu panel de siempre. Acá elegís <b>qué se ve en la web</b>, <b>destacados</b>, <b>ofertas</b> y <b>descripciones</b>.</div>
+      <div class="filtros"><input class="inp" id="qProd" placeholder="Buscar producto…" value="${esc(S.qProd)}">
+        ${['todos', 'destacados', 'ofertas', 'ocultos', 'sinprecio'].map(k => `<button class="chip ${f === k ? 'on' : ''}" data-fprod="${k}">${{ todos: 'Todos', destacados: '⭐ Destacados', ofertas: '🏷️ Ofertas', ocultos: '🙈 Ocultos', sinprecio: 'Sin precio' }[k]}${k !== 'todos' ? ' (' + n(k) + ')' : ''}</button>`).join('')}</div>
+      <div class="tarjeta" style="padding:6px 14px">${lista.map(p => `<div class="fila-prod" data-editar="${esc(p.codigo)}" style="cursor:pointer">
+        ${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : '<div class="mini">📷</div>'}
+        <div class="d"><b>${esc(p.nombre)}</b><br><small>${esc(p.categoria)} · ${p.precio ? fmt(p.precio) : 'sin precio'}${p.precioMayorista ? ' · may. ' + fmt(p.precioMayorista) : ''}</small>
+          <div class="tags">${p.oculto ? '<span class="tag t-ocu">OCULTO</span>' : ''}${p.destacado ? '<span class="tag t-des">⭐ DESTACADO</span>' : ''}
+          ${p.oferta ? `<span class="tag t-of">OFERTA ${fmt(p.oferta)}${p.ofertaVigente ? '' : ' (vencida)'}</span>` : ''}${p.soloMayorista ? '<span class="tag t-may">SOLO MAYORISTA</span>' : ''}
+          ${!p.precio ? '<span class="tag t-ocu">No se ve: sin precio</span>' : ''}</div></div><span class="muted">›</span></div>`).join('') || '<p class="muted">Nada para mostrar.</p>'}</div>`;
+    $('#qProd').oninput = e => { S.qProd = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#qProd'); i.focus(); i.setSelectionRange(pos, pos); };
+  }
+
+  function editarProducto(codigo) {
+    const p = S.admin.find(x => x.codigo === codigo);
+    const desc = p.oferta && p.precio ? Math.round((1 - p.oferta / p.precio) * 100) : 0;
+    $('#hoja').innerHTML = `<h3 style="margin:0 0 4px">${esc(p.nombre)}</h3><p class="muted" style="margin:0">${esc(p.categoria)} · ${p.precio ? fmt(p.precio) : 'sin precio'}</p>
+      <form id="fExtra">
+        <label class="switch"><input type="checkbox" name="visible" ${p.oculto ? '' : 'checked'}> <span><b>Visible en la web</b><br><small class="muted">Desmarcá para esconderlo sin tocar tu panel.</small></span></label>
+        <label class="switch"><input type="checkbox" name="destacado" ${p.destacado ? 'checked' : ''}> <span><b>⭐ Destacado</b><br><small class="muted">Aparece arriba de todo en la tienda.</small></span></label>
+        <label class="lbl">🏷️ Precio de oferta (minorista) — vacío = sin oferta</label>
+        <input class="inp" name="oferta" type="number" min="0" step="1" value="${p.oferta || ''}" placeholder="Ej.: ${Math.round(p.precio * 0.9) || ''}">
+        <p class="muted" id="pctOferta">${desc > 0 ? desc + '% de descuento' : ''}</p>
+        <label class="lbl">Oferta válida hasta (opcional)</label>
+        <input class="inp" name="ofertaHasta" type="date" value="${esc(p.ofertaHasta)}">
+        <label class="lbl">Descripción (se ve al tocar el producto)</label>
+        <textarea class="inp" name="descripcion" rows="4" maxlength="600" placeholder="Usos, fragancias, rendimiento, colores disponibles…">${esc(p.descripcion)}</textarea>
+        <p class="err" id="errExtra"></p>
+        <div class="fila"><button type="button" class="btn sec" id="bCerrarExtra">Cancelar</button><button class="btn">Guardar</button></div>
+      </form>`;
+    $('#modal').classList.add('on');
+    const f = $('#fExtra');
+    f.oferta.oninput = () => { const v = Number(f.oferta.value); $('#pctOferta').textContent = v && p.precio && v < p.precio ? Math.round((1 - v / p.precio) * 100) + '% de descuento' : v >= p.precio ? 'La oferta tiene que ser menor al precio de lista' : ''; };
+    $('#bCerrarExtra').onclick = cerrar;
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const b = f.querySelector('button.btn:not(.sec)'); b.disabled = true;
+      try {
+        const nuevo = await api('guardarExtra', { codigo, campos: { oculto: !f.visible.checked, destacado: f.destacado.checked, oferta: f.oferta.value, ofertaHasta: f.ofertaHasta.value, descripcion: f.descripcion.value } });
+        Object.assign(p, nuevo); aviso('Guardado ✅ (la tienda se actualiza en un momento)'); cerrar(); render();
+      } catch (err) { $('#errExtra').textContent = err.message; b.disabled = false; }
+    };
+  }
+
+  // ---------- Clientes ----------
+  function vistaClientes(tabs) {
+    const sol = S.solicitudes;
+    const etiqueta = { pendiente: 'pidió acceso mayorista', aprobado: 'mayorista', rechazado: 'rechazado', no: 'minorista' };
+    $('#app').innerHTML = tabs + (!sol ? '<p class="muted">Cargando clientes…</p>' : !sol.length
+      ? '<div class="tarjeta">Todavía no hay clientes registrados en la web. Cuando alguien cree su cuenta te llega un email y aparece acá.</div>'
+      : `<p class="muted">${sol.length} clientes registrados. <b>Dar acceso mayorista</b> = ve precios mayoristas y productos a granel (queda como "mayorista" en tu panel).</p>` +
+        sol.map(s => `<div class="tarjeta sol"><div class="d"><b>${esc(s.datos.comercio || s.nombre)}</b> <span class="badge b-${esc(s.estado)}">${esc(etiqueta[s.estado] || s.estado)}</span><br>
+          ${esc(s.nombre)} · ${esc(s.email)}${s.telefono ? ' · ' + esc(s.telefono) : ''}<br>
+          <span class="muted">${esc([s.datos.cuit && 'CUIT ' + s.datos.cuit, s.datos.rubro, s.datos.direccion, s.datos.localidad, s.creado && 'Alta ' + new Date(s.creado).toLocaleDateString('es-AR')].filter(Boolean).join(' · '))}</span></div>
+          <div class="fila" style="margin:0">${s.telefono ? `<a class="btn sec chico" target="_blank" href="https://wa.me/${esc(waNum(s.telefono))}">💬</a>` : ''}${s.estado !== 'aprobado'
+            ? `<button class="btn ok chico" data-aprobar="${esc(s.email)}">Dar acceso mayorista</button>${s.estado === 'pendiente' ? `<button class="btn no chico" data-rechazar="${esc(s.email)}">Rechazar</button>` : ''}`
+            : `<button class="btn sec chico" data-rechazar="${esc(s.email)}">Quitar acceso mayorista</button>`}</div></div>`).join(''));
+  }
+
+  async function resolver(email, aprobar) {
+    if (!aprobar && !confirm('¿Confirmás? El cliente verá precios minoristas.')) return;
+    try { S.solicitudes = await api('resolverMayorista', { email, aprobar }); S.resumen = null; aviso(aprobar ? 'Acceso mayorista dado ✅ (le avisamos por email)' : 'Listo'); render(); }
+    catch (err) { aviso(err.message); }
+  }
+
+  // ---------- Fotos ----------
   function vistaFotos(tabs) {
     const sin = S.productos.filter(p => !p.foto).length;
     const q = S.q.toLowerCase();
@@ -138,29 +353,6 @@
     $('#q').oninput = e => { S.q = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#q'); i.focus(); i.setSelectionRange(pos, pos); };
   }
 
-  function vistaMayoristas(tabs) {
-    const sol = S.solicitudes;
-    const etiqueta = { pendiente: 'pidió acceso mayorista', aprobado: 'mayorista', rechazado: 'rechazado', no: 'minorista' };
-    $('#app').innerHTML = tabs + (!sol ? '<p class="muted">Cargando clientes…</p>' : !sol.length
-      ? '<div class="tarjeta">Todavía no hay clientes registrados en la web. Cuando alguien cree su cuenta te llega un email y aparece acá.</div>'
-      : '<p class="muted">Clientes registrados en la web. <b>Dar acceso mayorista</b> = ve precios mayoristas y los productos a granel (queda como "mayorista" en tu panel). También podés cambiarlo editando el cliente en tu panel de siempre.</p>' +
-        sol.map(s => `<div class="tarjeta sol"><div class="d"><b>${esc(s.datos.comercio || s.nombre)}</b> <span class="badge b-${s.estado === 'no' ? 'rechazado' : esc(s.estado)}" ${s.estado === 'no' ? 'style="background:var(--claro);color:var(--suave)"' : ''}>${esc(etiqueta[s.estado] || s.estado)}</span><br>
-          ${esc(s.nombre)} · ${esc(s.email)}${s.telefono ? ' · ' + esc(s.telefono) : ''}<br>
-          <span class="muted">${esc([s.datos.cuit && 'CUIT ' + s.datos.cuit, s.datos.rubro, s.datos.direccion, s.datos.localidad, s.creado && 'Alta ' + new Date(s.creado).toLocaleDateString('es-AR')].filter(Boolean).join(' · '))}</span></div>
-          <div class="fila" style="margin:0">${s.estado !== 'aprobado'
-            ? `<button class="btn ok" data-aprobar="${esc(s.email)}">Dar acceso mayorista</button>${s.estado === 'pendiente' ? `<button class="btn no" data-rechazar="${esc(s.email)}">Rechazar</button>` : ''}`
-            : `<button class="btn sec" data-rechazar="${esc(s.email)}">Quitar acceso mayorista</button>`}</div></div>`).join(''));
-  }
-
-  function vistaLogo(tabs) {
-    $('#app').innerHTML = tabs + `<div class="tarjeta"><b>Logo de la tienda</b><p class="muted">Se muestra arriba en la web, en los productos sin foto, en el pre-remito y se estampa en las fotos nuevas.</p>
-      ${S.logo ? `<img class="logo-actual" src="${esc(S.logo)}" alt="Logo actual">` : '<p>Todavía no hay logo cargado.</p>'}
-      <div class="fila"><button class="btn" id="bSubirLogo">⬆️ Subir logo (PNG o JPG)</button></div>
-      <p class="muted">Ideal: PNG con fondo transparente o blanco, al menos 500 px de ancho.</p></div>`;
-    $('#bSubirLogo').onclick = () => $('#archivoLogo').click();
-  }
-
-  // ---------- Foto de producto ----------
   function abrirProducto(codigo) {
     S.actual = S.productos.find(p => p.codigo === codigo);
     $('#hoja').innerHTML = `<h3 style="margin:0 0 4px">${esc(S.actual.nombre)}</h3><p class="muted" style="margin:0 0 12px">${esc(S.actual.categoria)}</p>
@@ -188,11 +380,8 @@
     });
   }
 
-  /** Logo para estampar: el del conector (como data URL, así el navegador permite usarlo) o el ícono de la app. */
   async function logoParaEstampar() {
-    if (S.logoDatos === null) {
-      try { S.logoDatos = (await api('logoDatos')).dataUrl || ''; } catch (e) { S.logoDatos = ''; }
-    }
+    if (S.logoDatos === null) { try { S.logoDatos = S.v2 ? (await api('logoDatos')).dataUrl || '' : ''; } catch (e) { S.logoDatos = ''; } }
     try { return await leerImagen(S.logoDatos || 'iconos/icono-192.png'); } catch (e) { return null; }
   }
 
@@ -217,18 +406,60 @@
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
 
-  async function guardar() {
+  async function guardarFoto() {
     const b = $('#bGuardar'); b.disabled = true; b.textContent = 'Subiendo…';
     try {
       const r = await api('subirFoto', { codigo: S.actual.codigo, imagen: $('#lienzo').toDataURL('image/jpeg', 0.82) });
-      S.actual.foto = r.url + '&v=' + Date.now(); aviso('Foto guardada ✅'); cerrar(); render();
+      S.actual.foto = r.url + '&v=' + Date.now(); S.admin = null; S.resumen = null; aviso('Foto guardada ✅'); cerrar(); render();
     } catch (err) { aviso(err.message); b.disabled = false; b.textContent = '✅ Guardar'; }
   }
 
   async function quitar() {
     if (!confirm('¿Quitar la foto de este producto?')) return;
-    try { await api('quitarFoto', { codigo: S.actual.codigo }); S.actual.foto = ''; aviso('Foto quitada'); cerrar(); render(); }
+    try { await api('quitarFoto', { codigo: S.actual.codigo }); S.actual.foto = ''; S.admin = null; aviso('Foto quitada'); cerrar(); render(); }
     catch (err) { aviso(err.message); }
+  }
+
+  // ---------- Ajustes ----------
+  async function vistaAjustes(tabs) {
+    if (!S.ajustes) {
+      $('#app').innerHTML = tabs + '<p class="muted">Cargando ajustes…</p>';
+      try { S.ajustes = await api('ajustes'); } catch (e) { $('#app').innerHTML = tabs + `<p class="err">${esc(e.message)}</p>`; return; }
+      return render();
+    }
+    const a = S.ajustes;
+    const abierta = String(a.abierta).toLowerCase() !== 'no';
+    $('#app').innerHTML = tabs + `
+      <form class="tarjeta" id="fAjustes"><b>🛍️ Tienda</b>
+        <label class="switch"><input type="checkbox" name="abierta" ${abierta ? 'checked' : ''}> <span><b>Recibiendo pedidos</b><br><small class="muted">Desmarcá para pausar (vacaciones, falta de stock). La tienda se sigue viendo.</small></span></label>
+        <label class="lbl">Mensaje cuando está pausada</label><input class="inp" name="mensajeCerrada" value="${esc(a.mensajeCerrada)}" maxlength="300">
+        <label class="lbl">📣 Aviso arriba de la tienda (vacío = sin aviso)</label><input class="inp" name="aviso" value="${esc(a.aviso)}" maxlength="300" placeholder="Ej.: ¡Envíos gratis en Quilmes desde $30.000!">
+        <label class="lbl">🕒 Horario de atención (opcional)</label><input class="inp" name="horario" value="${esc(a.horario)}" maxlength="120" placeholder="Ej.: Lun a Sáb de 9 a 19 h">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+          <div><label class="lbl">Pedido mínimo minorista ($)</label><input class="inp" name="minimoMinorista" type="number" min="0" value="${esc(a.minimoMinorista || 0)}"></div>
+          <div><label class="lbl">Pedido mínimo mayorista ($)</label><input class="inp" name="minimoMayorista" type="number" min="0" value="${esc(a.minimoMayorista || 0)}"></div>
+        </div>
+        <p class="err" id="errAj"></p><button class="btn" style="width:100%;margin-top:10px">Guardar ajustes</button>
+      </form>
+      <div class="tarjeta"><b>🎨 Logo</b><p class="muted">Se muestra en la web, en los productos sin foto, en el pre-remito y se estampa en las fotos nuevas.</p>
+        ${S.logo ? `<img class="logo-actual" src="${esc(S.logo)}" alt="Logo actual">` : '<p>Todavía no hay logo cargado.</p>'}
+        <div class="fila"><button class="btn sec" id="bSubirLogo">⬆️ Cambiar logo (PNG o JPG)</button></div></div>
+      <div class="tarjeta"><b>📲 Difundir la tienda</b><p class="muted">${esc(urlTienda())}</p>
+        <div class="fila"><button class="btn sec" id="bCartel">🖨️ Imprimir cartel con QR</button><button class="btn sec" id="bCompartir">📲 Compartir link</button><button class="btn sec" id="bCopiar">📋 Copiar link</button></div></div>
+      <div class="tarjeta"><b>🔐 Seguridad</b><p class="muted">El PIN del panel se cambia en el conector: Configuración del proyecto → Propiedades del script → <code>PIN_FOTOS</code>.</p></div>`;
+    $('#fAjustes').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        S.ajustes = await api('guardarAjustes', { ajustes: { abierta: f.abierta.checked, mensajeCerrada: f.mensajeCerrada.value, aviso: f.aviso.value, horario: f.horario.value,
+          minimoMinorista: f.minimoMinorista.value, minimoMayorista: f.minimoMayorista.value } });
+        S.resumen = null; aviso('Ajustes guardados ✅'); render();
+      } catch (err) { $('#errAj').textContent = err.message; }
+    };
+    $('#bSubirLogo').onclick = () => $('#archivoLogo').click();
+    $('#bCartel').onclick = imprimirCartel;
+    $('#bCompartir').onclick = compartirTienda;
+    $('#bCopiar').onclick = async () => { try { await navigator.clipboard.writeText(urlTienda()); aviso('Link copiado'); } catch (e) { aviso(urlTienda()); } };
   }
 
   async function subirLogo(file) {
@@ -244,25 +475,40 @@
     } catch (err) { aviso(err.message); }
   }
 
-  async function resolver(email, aprobar) {
-    if (!aprobar && !confirm('¿Confirmás? El cliente verá precios minoristas.')) return;
-    try { S.solicitudes = await api('resolverMayorista', { email, aprobar }); aviso(aprobar ? 'Mayorista aprobado ✅ (le avisamos por email)' : 'Listo'); render(); }
-    catch (err) { aviso(err.message); }
+  function imprimirCartel() {
+    let qrImg = '';
+    try { const qr = qrcode(0, 'M'); qr.addData(urlTienda()); qr.make(); qrImg = qr.createImgTag(10, 8); } catch (e) { aviso('No se pudo generar el QR'); return; }
+    $('#impresion').innerHTML = `<div class="cartel">${S.logo ? `<img class="logo" src="${esc(S.logo)}" alt="">` : '<h1>AKUMA CLEAN</h1>'}
+      <h1>Mirá nuestro catálogo<br>y hacé tu pedido online</h1><p style="font-size:20px">${esc(A.lema)}</p>
+      <div class="qr">${qrImg}</div><div class="url">${esc(urlTienda())}</div>
+      <p style="font-size:18px;margin-top:16px">📲 Escaneá con la cámara del celular · WhatsApp ${esc(A.telefonoVisible)}</p></div>`;
+    setTimeout(() => window.print(), 300);
+  }
+
+  async function compartirTienda() {
+    const texto = `🛍️ Catálogo de ${A.negocio}: ${A.lema.toLowerCase()}. Mirá precios y pedí online 👇`;
+    if (navigator.share) { try { await navigator.share({ title: A.negocio, text: texto, url: urlTienda() }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + urlTienda()), '_blank');
   }
 
   function salir() { S.token = ''; ls.set('ak_fotos_token', ''); vistaLogin(); }
 
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-f],[data-c],[data-aprobar],[data-rechazar]');
+    const t = e.target.closest('[data-tab],[data-ir],[data-f],[data-fp],[data-fprod],[data-c],[data-editar],[data-aprobar],[data-rechazar],[data-preparar]');
     if (t) {
-      if (t.dataset.tab) { S.tab = t.dataset.tab; return render(); }
+      if (t.dataset.tab) return irA(t.dataset.tab);
+      if (t.dataset.ir) return irA(t.dataset.ir);
       if (t.dataset.f) { S.filtro = t.dataset.f; return render(); }
+      if (t.dataset.fp) { S.filtroPedidos = t.dataset.fp; return render(); }
+      if (t.dataset.fprod) { S.filtroProd = t.dataset.fprod; return render(); }
       if (t.dataset.c) return abrirProducto(t.dataset.c);
+      if (t.dataset.editar) return editarProducto(t.dataset.editar);
       if (t.dataset.aprobar) return resolver(t.dataset.aprobar, true);
       if (t.dataset.rechazar) return resolver(t.dataset.rechazar, false);
+      if (t.dataset.preparar !== undefined) return imprimirPreparacion(S._listaPedidos[Number(t.dataset.preparar)]);
     }
-    if (e.target.id === 'bGuardar') return guardar();
+    if (e.target.id === 'bGuardar') return guardarFoto();
     if (e.target.id === 'bOtra') return $('#archivo').click();
   });
   $('#modal').onclick = e => { if (e.target.id === 'modal') cerrar(); };

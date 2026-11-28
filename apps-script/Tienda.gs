@@ -31,6 +31,11 @@ const H_CUENTAS = ['email', 'clienteId', 'nombre', 'hash', 'salt', 'google', 've
                    'mayorista', 'datosMayorista', 'sesiones'];
 const H_FOTOS = ['codigo', 'url', 'fileId', 'fecha'];
 const H_PEDWEB = ['fecha', 'id', 'numero', 'clienteId', 'nombre', 'email', 'tipoPrecio', 'entrega', 'direccion', 'itemsJSON', 'total', 'notas'];
+const H_EXTRAS = ['codigo', 'oculto', 'destacado', 'oferta', 'ofertaHasta', 'descripcion', 'actualizado'];
+const H_WEBCONFIG = ['clave', 'valor'];
+/** Ajustes de la tienda editables desde el panel (hoja WebConfig). */
+const AJUSTES_DEFECTO = { aviso: '', abierta: 'si', mensajeCerrada: 'Por el momento no estamos tomando pedidos online. Escribinos por WhatsApp.',
+                          minimoMinorista: 0, minimoMayorista: 0, horario: '' };
 
 // ============================================================================
 // ENTRADAS
@@ -71,6 +76,12 @@ function doPost(e) {
       case 'solicitudes':     auth_(b.token); return solicitudes_();
       case 'resolverMayorista': auth_(b.token); return resolverMayorista_(b.email, b.aprobar);
       case 'logoDatos':       auth_(b.token); return logoDatos_();
+      case 'resumen':         auth_(b.token); return resumen_();
+      case 'pedidosWeb':      auth_(b.token); return pedidosWebPanel_(b.dias);
+      case 'productosAdmin':  auth_(b.token); return productosAdmin_();
+      case 'guardarExtra':    auth_(b.token); return guardarExtra_(b.codigo, b.campos);
+      case 'ajustes':         auth_(b.token); return ajustes_();
+      case 'guardarAjustes':  auth_(b.token); return guardarAjustes_(b.ajustes);
       default: throw new Error('Acción no soportada.');
     }
   });
@@ -88,6 +99,8 @@ function setup() {
   hojaPropia_('CuentasWeb', H_CUENTAS);
   hojaPropia_('WebFotos', H_FOTOS);
   hojaPropia_('PedidosWeb', H_PEDWEB);
+  hojaPropia_('WebExtras', H_EXTRAS);
+  hojaPropia_('WebConfig', H_WEBCONFIG);
   carpetaFotos_();
   const props = PropertiesService.getScriptProperties();
   if (!props.getProperty('PIN_FOTOS')) {
@@ -113,15 +126,26 @@ function catalogo_(cuenta) {
   const enCache = cache.get(clave);
   if (enCache) return JSON.parse(enCache);
   const fotos = mapaFotos_();
-  const productos = leerTabla_('Productos').filter(p => visibleParaCliente_(p, mayorista)).map(p => {
-    const fila = [clave_(p), String(p.nombre), String(p.categoria), String(p.presentacion || ''), String(p.unidad || ''),
-                  num_(p.precioMinorista), fotos[clave_(p)] || ''];
+  const extras = mapaExtras_();
+  const extrasVisibles = {};
+  const productos = leerTabla_('Productos').filter(p => visibleParaCliente_(p, mayorista) && !(extras[clave_(p)] || {}).oculto).map(p => {
+    const k = clave_(p);
+    const fila = [k, String(p.nombre), String(p.categoria), String(p.presentacion || ''), String(p.unidad || ''),
+                  num_(p.precioMinorista), fotos[k] || ''];
     if (mayorista) fila.push(num_(p.precioMayorista) > 0 ? num_(p.precioMayorista) : num_(p.precioMinorista), num_(p.minMayorista));
+    const x = extras[k];
+    if (x) {
+      const oferta = ofertaVigente_(x, num_(p.precioMinorista));
+      if (x.destacado || oferta || x.descripcion) extrasVisibles[k] = { d: x.destacado ? 1 : 0, o: oferta || 0, t: x.descripcion || '' };
+    }
     return fila;
   });
+  const aj = ajustes_();
   const data = {
     actualizado: Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy HH:mm'),
-    origen: 'vivo', mayorista, logo: fotos.__logo__ || '', productos,
+    origen: 'vivo', mayorista, logo: fotos.__logo__ || '', productos, extras: extrasVisibles,
+    tienda: { aviso: aj.aviso, abierta: esSi_(aj.abierta), mensajeCerrada: aj.mensajeCerrada, horario: aj.horario,
+              minimo: num_(mayorista ? aj.minimoMayorista : aj.minimoMinorista) },
   };
   try { cache.put(clave, JSON.stringify(data), CONFIG.MINUTOS_CACHE * 60); } catch (e) {}
   return data;
@@ -348,19 +372,25 @@ function crearPedido_(c, ped) {
   const cli = clientePanel_(c);
   if (!cli) throw new Error('No encontramos tu ficha de cliente. Volvé a ingresar.');
   const mayorista = String(cli.tipoPrecio).toLowerCase() === 'mayorista';
+  const aj = ajustes_();
+  if (!esSi_(aj.abierta)) throw new Error(aj.mensajeCerrada || 'Por el momento no estamos tomando pedidos online.');
+  const extras = mapaExtras_();
   const prods = {};
-  leerTabla_('Productos').filter(p => visibleParaCliente_(p, mayorista)).forEach(p => { prods[clave_(p)] = p; });
+  leerTabla_('Productos').filter(p => visibleParaCliente_(p, mayorista) && !(extras[clave_(p)] || {}).oculto).forEach(p => { prods[clave_(p)] = p; });
   const items = [];
   (ped.items || []).slice(0, 100).forEach(it => {
     const p = prods[String(it.codigo)];
     const n = Math.min(num_(it.cantidad), 9999);
     if (!p || n <= 0) return;
-    const precio = mayorista && num_(p.precioMayorista) > 0 ? num_(p.precioMayorista) : num_(p.precioMinorista);
+    const oferta = mayorista ? 0 : ofertaVigente_(extras[clave_(p)], num_(p.precioMinorista));
+    const precio = mayorista && num_(p.precioMayorista) > 0 ? num_(p.precioMayorista) : (oferta || num_(p.precioMinorista));
     items.push({ productoId: String(p.id), nombre: String(p.nombre), presentacion: String(p.presentacion || ''), unidad: String(p.unidad || 'u'),
                  cantidad: n, precio, costo: num_(p.costo) });
   });
   if (!items.length) throw new Error('El pedido está vacío.');
   const subtotal = items.reduce((s, i) => s + i.cantidad * i.precio, 0);
+  const minimo = num_(mayorista ? aj.minimoMayorista : aj.minimoMinorista);
+  if (minimo > 0 && subtotal < minimo) throw new Error('El pedido mínimo es de $' + minimo + '. Tu pedido suma $' + subtotal + '.');
   const costoTotal = items.reduce((s, i) => s + i.cantidad * i.costo, 0);
   const entrega = ped.entrega === 'ENVIO' ? 'Envío a: ' + limpiar_(ped.direccion, 200) : 'Retira en el local';
   const notas = ['[Pedido web]', entrega, limpiar_(ped.telefono, 40) ? 'Tel: ' + limpiar_(ped.telefono, 40) : '', limpiar_(ped.notas, 500)].filter(String).join(' · ');
@@ -506,6 +536,144 @@ function quitarFoto_(codigo) {
   });
   CacheService.getScriptCache().removeAll(['catalogo_may', 'catalogo_min']);
   return true;
+}
+
+// ---------- Inicio (resumen) ----------
+function resumen_() {
+  const tz = Session.getScriptTimeZone();
+  const dia = d => Utilities.formatDate(new Date(d), tz, 'yyyy-MM-dd');
+  const hoy = dia(new Date());
+  const hace7 = Date.now() - 7 * 86400000;
+  const web = leerTabla_('Pedidos').filter(p => String(p.origen) === 'web' && String(p.estado) !== 'cancelado');
+  const semana = web.filter(p => new Date(p.creado).getTime() >= hace7);
+  const cuentas = tablaCuentas_().filas.filter(c => esSi_(c.verificado));
+  const fotos = mapaFotos_();
+  const activos = leerTabla_('Productos').filter(visible_);
+  const porProducto = {};
+  semana.forEach(p => parseJson_(p.items, []).forEach(i => {
+    const x = porProducto[i.nombre] = porProducto[i.nombre] || { nombre: i.nombre, cantidad: 0, total: 0 };
+    x.cantidad += num_(i.cantidad); x.total += num_(i.cantidad) * num_(i.precio);
+  }));
+  return {
+    hoy: { pedidos: web.filter(p => dia(p.creado) === hoy).length, total: web.filter(p => dia(p.creado) === hoy).reduce((s, p) => s + num_(p.total), 0) },
+    semana: { pedidos: semana.length, total: semana.reduce((s, p) => s + num_(p.total), 0) },
+    porPreparar: web.filter(p => ['nuevo', 'preparacion', 'listo'].indexOf(String(p.estado)) >= 0).length,
+    clientes: cuentas.length,
+    clientesNuevos: cuentas.filter(c => new Date(c.creado).getTime() >= hace7).length,
+    solicitudes: cuentas.filter(c => c.mayorista === 'pendiente').length,
+    sinFoto: activos.filter(p => !fotos[clave_(p)]).length,
+    productos: activos.length,
+    masVendidos: Object.keys(porProducto).map(k => porProducto[k]).sort((a, b) => b.cantidad - a.cantidad).slice(0, 5),
+    tiendaAbierta: esSi_(ajustes_().abierta),
+  };
+}
+
+// ---------- Pedidos web (solo lectura: el estado se cambia en tu panel) ----------
+function pedidosWebPanel_(dias) {
+  const desde = Date.now() - (num_(dias) || 30) * 86400000;
+  const cuentas = {};
+  tablaCuentas_().filas.forEach(c => { if (c.clienteId) cuentas[c.clienteId] = c.email; });
+  const clientes = {};
+  leerTabla_('Clientes').forEach(c => { clientes[String(c.id)] = c; });
+  return leerTabla_('Pedidos').filter(p => String(p.origen) === 'web' && new Date(p.creado).getTime() >= desde).reverse().map(p => {
+    const cli = clientes[String(p.clienteId)] || {};
+    return { numero: num_(p.numero), fecha: String(p.creado), estado: String(p.estado), cliente: String(p.clienteNombre),
+             telefono: String(cli.telefono || ''), email: cuentas[String(p.clienteId)] || String(cli.email || ''), direccion: [cli.direccion, cli.localidad].filter(String).join(', '),
+             tipoPrecio: String(p.tipoPrecio), total: num_(p.total), pagado: num_(p.pagado), notas: String(p.notas || ''),
+             items: parseJson_(p.items, []).map(i => ({ nombre: i.nombre, presentacion: i.presentacion, cantidad: i.cantidad, precio: i.precio })) };
+  });
+}
+
+// ---------- Productos: visibilidad, destacados, ofertas y descripción (hoja propia WebExtras) ----------
+function mapaExtras_() {
+  const sh = ss_().getSheetByName('WebExtras');
+  const m = {};
+  if (!sh) return m;
+  const vals = sh.getDataRange().getValues();
+  const head = vals.shift().map(String);
+  vals.forEach(r => {
+    const o = {};
+    head.forEach((h, i) => { o[h] = r[i]; });
+    if (!o.codigo) return;
+    m[String(o.codigo)] = { oculto: esSi_(o.oculto), destacado: esSi_(o.destacado), oferta: num_(o.oferta),
+                            ofertaHasta: o.ofertaHasta ? new Date(o.ofertaHasta) : null, descripcion: String(o.descripcion || '') };
+  });
+  return m;
+}
+
+/** Precio de oferta si está cargado, es menor al de lista y no venció. */
+function ofertaVigente_(x, precioLista) {
+  if (!x || !x.oferta || x.oferta >= precioLista) return 0;
+  if (x.ofertaHasta && !isNaN(x.ofertaHasta) && x.ofertaHasta.getTime() + 86400000 < Date.now()) return 0;
+  return x.oferta;
+}
+
+function productosAdmin_() {
+  const fotos = mapaFotos_();
+  const extras = mapaExtras_();
+  return leerTabla_('Productos').filter(p => esSi_(p.activo) && clave_(p) && CONFIG.CATEGORIAS_OCULTAS.indexOf(String(p.categoria).toUpperCase()) < 0).map(p => {
+    const k = clave_(p);
+    const x = extras[k] || {};
+    return { codigo: k, nombre: String(p.nombre), categoria: String(p.categoria), precio: num_(p.precioMinorista), precioMayorista: num_(p.precioMayorista),
+             foto: fotos[k] || '', soloMayorista: CONFIG.CATEGORIAS_SOLO_MAYORISTA.indexOf(String(p.categoria).toUpperCase()) >= 0,
+             oculto: !!x.oculto, destacado: !!x.destacado, oferta: x.oferta || 0,
+             ofertaHasta: x.ofertaHasta && !isNaN(x.ofertaHasta) ? Utilities.formatDate(x.ofertaHasta, Session.getScriptTimeZone(), 'yyyy-MM-dd') : '',
+             ofertaVigente: !!ofertaVigente_(x, num_(p.precioMinorista)), descripcion: x.descripcion || '' };
+  });
+}
+
+function guardarExtra_(codigo, campos) {
+  codigo = String(codigo || '').trim();
+  if (!codigo) throw new Error('Falta el producto.');
+  campos = campos || {};
+  conLock_(() => {
+    const sh = hojaPropia_('WebExtras', H_EXTRAS);
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    const vals = sh.getDataRange().getValues();
+    let fila = -1;
+    for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === codigo) { fila = i + 1; break; }
+    const actual = {};
+    if (fila > 0) head.forEach((h, i) => { actual[h] = vals[fila - 1][i]; });
+    const nuevo = Object.assign({ codigo }, actual);
+    if ('oculto' in campos) nuevo.oculto = campos.oculto ? 'si' : '';
+    if ('destacado' in campos) nuevo.destacado = campos.destacado ? 'si' : '';
+    if ('oferta' in campos) nuevo.oferta = num_(campos.oferta) > 0 ? num_(campos.oferta) : '';
+    if ('ofertaHasta' in campos) nuevo.ofertaHasta = campos.ofertaHasta ? new Date(String(campos.ofertaHasta) + 'T12:00:00') : '';
+    if ('descripcion' in campos) nuevo.descripcion = limpiar_(campos.descripcion, 600);
+    nuevo.actualizado = new Date();
+    const fil = head.map(h => (nuevo[h] === undefined || nuevo[h] === null) ? '' : nuevo[h]);
+    if (fila > 0) sh.getRange(fila, 1, 1, head.length).setValues([fil]); else sh.appendRow(fil);
+  });
+  CacheService.getScriptCache().removeAll(['catalogo_may', 'catalogo_min']);
+  return productosAdmin_().find(p => p.codigo === codigo);
+}
+
+// ---------- Ajustes de la tienda (hoja propia WebConfig) ----------
+function ajustes_() {
+  const sh = ss_().getSheetByName('WebConfig');
+  const a = Object.assign({}, AJUSTES_DEFECTO);
+  if (sh) sh.getDataRange().getValues().slice(1).forEach(r => { if (r[0] && String(r[0]) in AJUSTES_DEFECTO) a[String(r[0])] = r[1]; });
+  return a;
+}
+
+function guardarAjustes_(nuevos) {
+  nuevos = nuevos || {};
+  conLock_(() => {
+    const sh = hojaPropia_('WebConfig', H_WEBCONFIG);
+    const vals = sh.getDataRange().getValues();
+    Object.keys(AJUSTES_DEFECTO).forEach(k => {
+      if (!(k in nuevos)) return;
+      let v = nuevos[k];
+      if (k === 'abierta') v = v ? 'si' : 'no';
+      else if (k.indexOf('minimo') === 0) v = Math.max(0, num_(v));
+      else v = limpiar_(v, 300);
+      let fila = -1;
+      for (let i = 1; i < vals.length; i++) if (String(vals[i][0]) === k) { fila = i + 1; break; }
+      if (fila > 0) sh.getRange(fila, 2).setValue(v); else { sh.appendRow([k, v]); vals.push([k, v]); }
+    });
+  });
+  CacheService.getScriptCache().removeAll(['catalogo_may', 'catalogo_min']);
+  return ajustes_();
 }
 
 /** El logo como data URL (el panel lo necesita así para estamparlo en las fotos). */
