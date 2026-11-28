@@ -68,6 +68,7 @@ function doPost(e) {
       case 'pedido':          return crearPedido_(cuenta_(b.sesion), b.pedido);
       case 'misPedidos':      return misPedidos_(cuenta_(b.sesion));
       case 'salir':           return salir_(b.sesion);
+      case 'eliminarCuenta':  return eliminarCuenta_(cuenta_(b.sesion));
       // Panel (PIN)
       case 'login':           return login_(b.pin);
       case 'productos':       auth_(b.token); return productosPanel_();
@@ -311,6 +312,24 @@ function salir_(sesion) {
     const fila = t.filas.find(x => x.email === c.email);
     actualizarFila_(t, fila, { sesiones: JSON.stringify(parseJson_(fila.sesiones, []).filter(s => s.h !== sha_(String(sesion)))) });
   });
+  return true;
+}
+
+/**
+ * Borra la cuenta web (usuario, contraseña cifrada, sesiones y datos de solicitud mayorista).
+ * Los pedidos y la ficha del cliente en tu panel se conservan como registro comercial; se anota la baja en la ficha.
+ */
+function eliminarCuenta_(c) {
+  conLock_(() => {
+    const t = tablaCuentas_();
+    const fila = t.filas.find(x => x.email === c.email);
+    if (fila) t.sh.deleteRow(fila._fila);
+    const cli = leerTabla_('Clientes').find(x => String(x.id) === String(c.clienteId));
+    if (cli) actualizarPorEncabezado_(hoja_('Clientes'), cli._fila, {
+      notas: [String(cli.notas || ''), 'Cuenta web eliminada por el cliente el ' + Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd/MM/yyyy')].filter(String).join(' · '),
+    });
+  });
+  avisar_('Un cliente eliminó su cuenta web: ' + (c.nombre || c.email), ['Email: ' + c.email, 'Sus pedidos y su ficha siguen en tu panel.']);
   return true;
 }
 

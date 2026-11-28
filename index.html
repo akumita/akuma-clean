@@ -211,6 +211,7 @@
   <footer>
     <div>Consultas: <a id="lWa" target="_blank" rel="noopener"></a></div>
     <div style="margin-top:6px">Precios sujetos a stock · <span id="actualizado"></span></div>
+    <div style="margin-top:6px"><a href="privacidad.html">Política de privacidad</a></div>
   </footer>
 
   <section id="impresion"></section>
@@ -607,13 +608,19 @@
           <label class="lbl">Dirección</label><input class="campo" name="direccion" value="${esc(p.direccion)}">
           <label class="lbl">Localidad</label><input class="campo" name="localidad" value="${esc(p.localidad)}">
           <div class="error" id="errCuenta"></div><button class="btn sec">Guardar datos</button></form>
-        <button class="btn sec" id="bSalir">Cerrar sesión</button>`;
+        <button class="btn sec" id="bSalir">Cerrar sesión</button>
+        <p class="nota"><a href="privacidad.html" target="_blank">Política de privacidad</a> · <button class="enlace" id="bEliminar" style="color:#dc2626">Eliminar mi cuenta</button></p>`;
       $('#fPerfil').onsubmit = async e => {
         e.preventDefault();
         try { S.perfil = await api('guardarPerfil', { datos: Object.fromEntries(new FormData(e.target)) }); aviso('Datos guardados'); renderCuenta(); }
         catch (err) { $('#errCuenta').textContent = err.message; }
       };
       $('#bSalir').onclick = () => { api('salir').catch(() => {}); cerrarSesionLocal(); cerrarTodo(); aviso('Sesión cerrada'); };
+      $('#bEliminar').onclick = async () => {
+        if (!confirm('¿Eliminar tu cuenta? Se borran tu usuario y contraseña y ya no vas a poder ingresar. Tus pedidos anteriores quedan registrados en el comercio. Esta acción no se puede deshacer.')) return;
+        try { await api('eliminarCuenta'); cerrarSesionLocal(); cerrarTodo(); aviso('Tu cuenta fue eliminada'); }
+        catch (err) { aviso(err.message); }
+      };
     } else if (v === 'mayorista') {
       const p = S.perfil || {};
       c.innerHTML = `<h3 style="margin-top:0">Precios mayoristas</h3><p style="color:var(--suave)">Para comercios y revendedores. Revisamos tu solicitud y te avisamos por email cuando esté aprobada.</p>

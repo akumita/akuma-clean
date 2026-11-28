@@ -57,11 +57,12 @@ jobs:
           ls -la
           [ $codigo -eq 0 ] || exit $codigo
           cp app-release-signed.apk ../AkumaClean.apk
+          cp app-release-bundle.aab ../AkumaClean-playstore.aab
 
       - name: Publicar en la Release "apk-latest"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete apk-latest --yes --cleanup-tag || true
-          gh release create apk-latest AkumaClean.apk --title "Akuma Clean — app para Android (v1.0.${{ github.run_number }})" \
-            --notes "Descargá AkumaClean.apk desde el celular y abrilo para instalar (puede pedir permitir 'orígenes desconocidos')."
+          gh release create apk-latest AkumaClean.apk AkumaClean-playstore.aab --title "Akuma Clean — app para Android (v1.0.${{ github.run_number }})" \
+            --notes "AkumaClean.apk: para instalar directo en el celular. AkumaClean-playstore.aab: para subir a Google Play Console."
