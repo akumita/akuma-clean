@@ -37,7 +37,7 @@ jobs:
           # Versión = número de ejecución, para que cada APK nuevo se instale encima del anterior
           jq --argjson code "${{ github.run_number }}" --arg name "1.0.${{ github.run_number }}" \
             '.appVersionCode = $code | .appVersionName = $name' ../apk/twa-manifest.json > twa-manifest.json
-          yes | bubblewrap update --skipVersionUpgrade
+          bubblewrap update --skipVersionUpgrade < /dev/null 2>&1 | tail -n 40
 
       - name: Compilar y firmar
         working-directory: app
@@ -45,8 +45,13 @@ jobs:
           BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASS }}
           BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.APK_KEYSTORE_PASS }}
         run: |
-          yes | bubblewrap build --skipPwaValidation
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          set +e
+          bubblewrap build --skipPwaValidation < /dev/null > build.log 2>&1
+          codigo=$?
+          tail -n 80 build.log
           ls -la
+          [ $codigo -eq 0 ] || exit $codigo
           cp app-release-signed.apk ../AkumaClean.apk
 
       - name: Publicar en la Release "apk-latest"
