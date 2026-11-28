@@ -17,6 +17,7 @@ const LOGO_PDF_ID = '1DxnbggL12jt6CThFRTD2dpmf5e0zDiTC';            // "AKUMA CL
 const CONFIG = {
   NEGOCIO: 'Akuma Clean',
   CATEGORIAS_OCULTAS: ['SALDO'],
+  CATEGORIAS_SOLO_MAYORISTA: ['GRANEL'],   // solo las ven (y pueden pedir) los clientes con acceso mayorista
   RESPETAR_COLUMNA_WEB: false,   // true = solo productos con web = "si"
   OCULTAR_WEB_NO: false,         // true = esconder los que tienen web = "no"
   CARPETA_FOTOS: 'Akuma Clean - Fotos tienda',
@@ -112,7 +113,7 @@ function catalogo_(cuenta) {
   const enCache = cache.get(clave);
   if (enCache) return JSON.parse(enCache);
   const fotos = mapaFotos_();
-  const productos = leerTabla_('Productos').filter(visible_).map(p => {
+  const productos = leerTabla_('Productos').filter(p => visibleParaCliente_(p, mayorista)).map(p => {
     const fila = [clave_(p), String(p.nombre), String(p.categoria), String(p.presentacion || ''), String(p.unidad || ''),
                   num_(p.precioMinorista), fotos[clave_(p)] || ''];
     if (mayorista) fila.push(num_(p.precioMayorista) > 0 ? num_(p.precioMayorista) : num_(p.precioMinorista), num_(p.minMayorista));
@@ -133,6 +134,12 @@ function visible_(p) {
   if (CONFIG.RESPETAR_COLUMNA_WEB) return web === 'si' || web === 'sí';
   if (CONFIG.OCULTAR_WEB_NO && web === 'no') return false;
   return true;
+}
+
+/** Además de visible_: las categorías mayoristas (ej. GRANEL) solo para clientes aprobados. */
+function visibleParaCliente_(p, mayorista) {
+  if (!visible_(p)) return false;
+  return mayorista || CONFIG.CATEGORIAS_SOLO_MAYORISTA.indexOf(String(p.categoria).toUpperCase()) < 0;
 }
 
 function clave_(p) { return String(p.codigo || p.id || '').trim(); }
@@ -227,7 +234,16 @@ function sesionNueva_(email) {
   const t = tablaCuentas_();
   const c = t.filas.find(x => x.email === email);
   let clienteId = c.clienteId;
+  const primeraVez = !clienteId;
   if (!clienteId || !leerTabla_('Clientes').some(x => String(x.id) === String(clienteId))) clienteId = vincularCliente_(c);
+  if (primeraVez) {
+    const cli = leerTabla_('Clientes').find(x => String(x.id) === String(clienteId)) || {};
+    const yaMay = String(cli.tipoPrecio).toLowerCase() === 'mayorista';
+    avisar_('Nuevo cliente en la tienda: ' + (cli.nombre || c.nombre || email),
+      ['Se registró ' + (cli.nombre || c.nombre || '') + ' (' + email + ')' + (cli.telefono ? ' · Tel: ' + cli.telefono : ''),
+       yaMay ? 'Ya figuraba en tu panel como MAYORISTA: ve esos precios.' : 'Ve precios minoristas.',
+       '', yaMay ? '' : 'Para darle acceso mayorista (y a granel): panel de la tienda > Clientes > "Dar acceso mayorista", o poné tipo de precio "mayorista" en tu panel.']);
+  }
   const token = Utilities.getUuid() + Utilities.getUuid();
   const sesiones = parseJson_(c.sesiones, []).filter(s => s.v > Date.now()).slice(-4);
   sesiones.push({ h: sha_(token), v: Date.now() + CONFIG.DIAS_SESION_CLIENTE * 86400000 });
@@ -333,7 +349,7 @@ function crearPedido_(c, ped) {
   if (!cli) throw new Error('No encontramos tu ficha de cliente. Volvé a ingresar.');
   const mayorista = String(cli.tipoPrecio).toLowerCase() === 'mayorista';
   const prods = {};
-  leerTabla_('Productos').filter(visible_).forEach(p => { prods[clave_(p)] = p; });
+  leerTabla_('Productos').filter(p => visibleParaCliente_(p, mayorista)).forEach(p => { prods[clave_(p)] = p; });
   const items = [];
   (ped.items || []).slice(0, 100).forEach(it => {
     const p = prods[String(it.codigo)];
@@ -411,14 +427,17 @@ function productosPanel_() {
   };
 }
 
+/** Todos los clientes registrados en la web (los que pidieron acceso mayorista, primero). */
 function solicitudes_() {
   const clientes = {};
   leerTabla_('Clientes').forEach(c => { clientes[String(c.id)] = c; });
-  return tablaCuentas_().filas.filter(c => c.mayorista === 'pendiente' || c.mayorista === 'aprobado' ||
-    (clientes[c.clienteId] && String(clientes[c.clienteId].tipoPrecio).toLowerCase() === 'mayorista')).map(c => ({
-    email: c.email, nombre: c.nombre, datos: parseJson_(c.datosMayorista, {}),
-    estado: clientes[c.clienteId] && String(clientes[c.clienteId].tipoPrecio).toLowerCase() === 'mayorista' ? 'aprobado' : c.mayorista,
-  }));
+  const orden = { pendiente: 0, no: 1, rechazado: 2, aprobado: 3 };
+  return tablaCuentas_().filas.filter(c => esSi_(c.verificado)).map(c => {
+    const cli = clientes[c.clienteId] || {};
+    const may = String(cli.tipoPrecio).toLowerCase() === 'mayorista';
+    return { email: c.email, nombre: cli.nombre || c.nombre, telefono: String(cli.telefono || ''), creado: c.creado,
+             datos: parseJson_(c.datosMayorista, {}), estado: may ? 'aprobado' : (c.mayorista === 'pendiente' || c.mayorista === 'rechazado' ? c.mayorista : 'no') };
+  }).sort((a, b) => orden[a.estado] - orden[b.estado] || String(b.creado).localeCompare(String(a.creado)));
 }
 
 /** Aprobar = poner tipoPrecio "mayorista" al cliente en tu hoja Clientes (lo único que se edita de tu panel). */

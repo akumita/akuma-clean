@@ -1,5 +1,5 @@
 // Service worker: la tienda abre aunque no haya señal (muestra la última versión vista).
-const VERSION = 'akuma-v3';
+const VERSION = 'akuma-v4';
 const BASE = ['./', 'index.html', 'config.js', 'manifest.webmanifest', 'datos/catalogo.json', 'iconos/icono-192.png', 'iconos/icono-512.png'];
 
 self.addEventListener('install', e => {

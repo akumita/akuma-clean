@@ -302,8 +302,9 @@
       catch (e) { console.warn('Conector no disponible, uso la copia', e); }
     }
     if (!datos) datos = await (await fetch('datos/catalogo.json', { cache: 'no-cache' })).json();
-    S.productos = normalizar(datos.productos);
     S.mayorista = !!datos.mayorista;
+    // A granel es solo para mayoristas aprobados (el conector v2 ya no lo envía; esto cubre al v1)
+    S.productos = normalizar(datos.productos).filter(p => S.mayorista || !p.granel);
     if (S.perfil && S.mayorista) S.perfil.mayorista = 'aprobado';
     S.actualizado = datos.actualizado;
     if (datos.logo) { S.logo = datos.logo; LS.set('ak_logo', datos.logo); }
@@ -354,7 +355,7 @@
       if (S.mayorista) h = `<div class="franja ok">✅ Estás viendo <b>precios mayoristas</b>.</div>`;
       else if (S.perfil.mayorista === 'pendiente') h = `<div class="franja may">⏳ Tu solicitud de precios mayoristas está en revisión. Te avisamos por email.</div>`;
     } else if (hayApi()) {
-      h = `<div class="franja may">🏪 ¿Tenés comercio? <b>Creá tu cuenta</b> y pedí acceso a precios mayoristas. <button data-abrir-cuenta="registro">Crear cuenta</button></div>`;
+      h = `<div class="franja may">🏪 ¿Tenés comercio? Con tu <b>cuenta autorizada</b> accedés a precios mayoristas y venta a granel. <button data-abrir-cuenta="registro">Crear cuenta</button></div>`;
     }
     $('#franja').innerHTML = h;
   }

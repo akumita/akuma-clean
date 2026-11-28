@@ -115,7 +115,7 @@
     const pend = (S.solicitudes || []).filter(s => s.estado === 'pendiente').length;
     const tabs = `<div class="tabs">
       <button class="${S.tab === 'fotos' ? 'on' : ''}" data-tab="fotos">📷 Fotos</button>
-      <button class="${S.tab === 'mayoristas' ? 'on' : ''}" data-tab="mayoristas">🏪 Mayoristas${pend ? `<span class="n">${pend}</span>` : ''}</button>
+      <button class="${S.tab === 'mayoristas' ? 'on' : ''}" data-tab="mayoristas">👥 Clientes${pend ? `<span class="n">${pend}</span>` : ''}</button>
       <button class="${S.tab === 'logo' ? 'on' : ''}" data-tab="logo">🎨 Logo</button></div>`;
     if (S.tab === 'fotos') vistaFotos(tabs);
     else if (S.tab === 'mayoristas') vistaMayoristas(tabs);
@@ -140,13 +140,16 @@
 
   function vistaMayoristas(tabs) {
     const sol = S.solicitudes;
-    $('#app').innerHTML = tabs + (!sol ? '<p class="muted">Cargando solicitudes…</p>' : !sol.length
-      ? '<div class="tarjeta">Todavía no hay solicitudes de precios mayoristas. Cuando un cliente lo pida desde la web, te llega un email y aparece acá.</div>'
-      : '<p class="muted">Aprobar = el cliente pasa a "mayorista" en tu panel y ve esos precios en la web. También podés cambiarlo editando el cliente en tu panel de siempre.</p>' +
-        sol.map(s => `<div class="tarjeta sol"><div class="d"><b>${esc(s.datos.comercio || s.nombre)}</b> <span class="badge b-${esc(s.estado)}">${esc(s.estado)}</span><br>
-          ${esc(s.nombre)} · ${esc(s.email)}<br><span class="muted">${esc([s.datos.cuit && 'CUIT ' + s.datos.cuit, s.datos.rubro, s.datos.telefono, s.datos.direccion, s.datos.localidad].filter(Boolean).join(' · '))}</span></div>
-          <div class="fila" style="margin:0">${s.estado !== 'aprobado' ? `<button class="btn ok" data-aprobar="${esc(s.email)}">Aprobar</button>` : ''}
-          ${s.estado !== 'rechazado' ? `<button class="btn ${s.estado === 'aprobado' ? 'sec' : 'no'}" data-rechazar="${esc(s.email)}">${s.estado === 'aprobado' ? 'Quitar mayorista' : 'Rechazar'}</button>` : ''}</div></div>`).join(''));
+    const etiqueta = { pendiente: 'pidió acceso mayorista', aprobado: 'mayorista', rechazado: 'rechazado', no: 'minorista' };
+    $('#app').innerHTML = tabs + (!sol ? '<p class="muted">Cargando clientes…</p>' : !sol.length
+      ? '<div class="tarjeta">Todavía no hay clientes registrados en la web. Cuando alguien cree su cuenta te llega un email y aparece acá.</div>'
+      : '<p class="muted">Clientes registrados en la web. <b>Dar acceso mayorista</b> = ve precios mayoristas y los productos a granel (queda como "mayorista" en tu panel). También podés cambiarlo editando el cliente en tu panel de siempre.</p>' +
+        sol.map(s => `<div class="tarjeta sol"><div class="d"><b>${esc(s.datos.comercio || s.nombre)}</b> <span class="badge b-${s.estado === 'no' ? 'rechazado' : esc(s.estado)}" ${s.estado === 'no' ? 'style="background:var(--claro);color:var(--suave)"' : ''}>${esc(etiqueta[s.estado] || s.estado)}</span><br>
+          ${esc(s.nombre)} · ${esc(s.email)}${s.telefono ? ' · ' + esc(s.telefono) : ''}<br>
+          <span class="muted">${esc([s.datos.cuit && 'CUIT ' + s.datos.cuit, s.datos.rubro, s.datos.direccion, s.datos.localidad, s.creado && 'Alta ' + new Date(s.creado).toLocaleDateString('es-AR')].filter(Boolean).join(' · '))}</span></div>
+          <div class="fila" style="margin:0">${s.estado !== 'aprobado'
+            ? `<button class="btn ok" data-aprobar="${esc(s.email)}">Dar acceso mayorista</button>${s.estado === 'pendiente' ? `<button class="btn no" data-rechazar="${esc(s.email)}">Rechazar</button>` : ''}`
+            : `<button class="btn sec" data-rechazar="${esc(s.email)}">Quitar acceso mayorista</button>`}</div></div>`).join(''));
   }
 
   function vistaLogo(tabs) {
