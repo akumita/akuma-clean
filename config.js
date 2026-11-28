@@ -7,5 +7,5 @@ window.AKUMA = {
   moneda: 'ARS',
   locale: 'es-AR',
   // URL /exec del conector (apps-script/Tienda.gs). Vacía = la tienda usa datos/catalogo.json (copia fija).
-  api: '',
+  api: 'https://script.google.com/macros/s/AKfycbwnnn2WuXxoNQqSDo34P2hr0UHoCyevXV6VeSvCydlvJxe6QNnjOszEIiwuk63ubIJr/exec',
 };
