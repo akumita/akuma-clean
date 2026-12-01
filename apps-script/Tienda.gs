@@ -44,7 +44,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   return responder_(() => {
     if (p.accion === 'catalogo') return catalogo_(null);
-    if (p.accion === 'ping') return { ok: true, hora: new Date().toISOString(), version: 3 };
+    if (p.accion === 'ping') return { ok: true, hora: new Date().toISOString(), version: 4 };
     throw new Error('Acción no soportada.');
   });
 }
@@ -81,6 +81,7 @@ function doPost(e) {
       case 'pedidosWeb':      auth_(b.token); return pedidosWebPanel_(b.dias);
       case 'productosAdmin':  auth_(b.token); return productosAdmin_();
       case 'guardarExtra':    auth_(b.token); return guardarExtra_(b.codigo, b.campos);
+      case 'guardarPrecio':   auth_(b.token); return guardarPrecio_(b.codigo, b.precios);
       case 'ajustes':         auth_(b.token); return ajustes_();
       case 'guardarAjustes':  auth_(b.token); return guardarAjustes_(b.ajustes);
       default: throw new Error('Acción no soportada.');
@@ -668,6 +669,28 @@ function guardarExtra_(codigo, campos) {
   return productosAdmin_().find(p => p.codigo === codigo);
 }
 
+
+/** Cambia el precio minorista y/o mayorista de un producto en la hoja Productos del panel (solo esas celdas y "actualizado"). */
+function guardarPrecio_(codigo, precios) {
+  codigo = String(codigo || '').trim();
+  precios = precios || {};
+  const cambios = {};
+  ['precioMinorista', 'precioMayorista'].forEach(k => {
+    if (!(k in precios)) return;
+    const v = Number(precios[k]);
+    if (!isFinite(v) || v < 0 || v > 100000000) throw new Error('Precio inválido.');
+    cambios[k] = Math.round(v * 100) / 100;
+  });
+  if (!codigo || !Object.keys(cambios).length) throw new Error('Faltan datos del precio.');
+  conLock_(() => {
+    const p = leerTabla_('Productos').find(x => clave_(x) === codigo);
+    if (!p) throw new Error('Producto no encontrado.');
+    cambios.actualizado = new Date().toISOString();
+    actualizarPorEncabezado_(hoja_('Productos'), p._fila, cambios);
+  });
+  CacheService.getScriptCache().removeAll(['catalogo_may', 'catalogo_min']);
+  return productosAdmin_().find(p => p.codigo === codigo);
+}
 // ---------- Ajustes de la tienda (hoja propia WebConfig) ----------
 function ajustes_() {
   const sh = ss_().getSheetByName('WebConfig');

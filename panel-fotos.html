@@ -47,6 +47,8 @@
     .filtros .inp { flex: 1; min-width: 180px; }
     .chip { border: 1px solid var(--borde); background: var(--card); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
     .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+    .precios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .precios .lbl { display: block; margin: 0 0 4px; }
     .rapidos { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; max-width: 240px; }
     .rapidos .chip { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
     @media (max-width: 520px) { .rapidos { flex-direction: column; align-items: stretch; } .rapidos .chip { font-size: 12px; padding: 6px 8px; } }
@@ -167,7 +169,7 @@
 
   async function cargar() {
     $('#app').innerHTML = '<p class="muted">Cargando…</p>';
-    try { const j = await (await fetch(A.api + '?accion=ping', { cache: 'no-store' })).json(); S.v2 = !!(j.ok && j.data.version >= 2); S.v3 = !!(j.ok && j.data.version >= 3); } catch (e) {}
+    try { const j = await (await fetch(A.api + '?accion=ping', { cache: 'no-store' })).json(); S.v2 = !!(j.ok && j.data.version >= 2); S.v3 = !!(j.ok && j.data.version >= 3); S.v4 = !!(j.ok && j.data.version >= 4); } catch (e) {}
     const r = await api('productos');
     S.productos = r.productos || r;
     S.logo = r.logo || '';
@@ -288,7 +290,7 @@
     const n = k => enCat.filter(p => pasa(p, k)).length;
     const cats = [...new Set(S.admin.map(p => p.categoria))].sort();
     $('#app').innerHTML = tabs + `
-      <div class="tarjeta muted" style="font-size:14px">Precios y nombres se cargan en tu panel de siempre. Acá elegís <b>qué se ve en la web</b>, qué está <b>sin stock</b>, <b>destacados</b>, <b>ofertas</b> y <b>descripciones</b>. Filtrá por categoría para editar más rápido.</div>
+      <div class="tarjeta muted" style="font-size:14px">Tocá un producto para cambiar su <b>precio</b> (se actualiza también en tu superadmin), su <b>foto</b>, <b>qué se ve en la web</b>, qué está <b>sin stock</b>, <b>destacados</b>, <b>ofertas</b> y <b>descripciones</b>. Filtrá por categoría para editar más rápido.</div>
       <div class="filtros"><select class="inp" id="catProd" aria-label="Categoría"><option value="">📂 Todas las categorías (${S.admin.length})</option>
           ${cats.map(c => `<option value="${esc(c)}" ${c === cat ? 'selected' : ''}>${esc(c)} (${S.admin.filter(p => p.categoria === c).length})</option>`).join('')}</select>
         <input class="inp" id="qProd" placeholder="Buscar producto…" value="${esc(S.qProd)}"></div>
@@ -318,6 +320,9 @@
           <input type="file" id="archivoFicha" accept="image/*" hidden>
           <p class="muted" id="notaFoto" style="margin:6px 0 0;font-size:12px"></p></div></div>
       <form id="fExtra">
+        ${S.v4 ? `<div class="precios"><label><span class="lbl">💲 Precio minorista</span><input class="inp" name="precioMin" type="number" min="0" step="1" value="${p.precio || ''}" required></label>
+          <label><span class="lbl">🏪 Precio mayorista</span><input class="inp" name="precioMay" type="number" min="0" step="1" value="${p.precioMayorista || ''}" placeholder="igual al minorista"></label></div>
+          <p class="muted" style="margin:4px 0 0;font-size:12px">Se cambia también en tu panel superadmin.</p>` : ''}
         <label class="switch"><input type="checkbox" name="visible" ${p.oculto ? '' : 'checked'}> <span><b>Visible en la web</b><br><small class="muted">Desmarcá para esconderlo sin tocar tu panel.</small></span></label>
         <label class="switch"><input type="checkbox" name="sinStock" ${p.sinStock ? 'checked' : ''} ${S.v3 ? '' : 'disabled'}> <span><b>🚫 Sin stock</b><br><small class="muted">${S.v3 ? 'Se sigue viendo en la web con el cartel "Sin stock" y no se puede pedir.' : 'Disponible al actualizar el conector.'}</small></span></label>
         <label class="switch"><input type="checkbox" name="destacado" ${p.destacado ? 'checked' : ''}> <span><b>⭐ Destacado</b><br><small class="muted">Aparece arriba de todo en la tienda.</small></span></label>
@@ -362,6 +367,13 @@
           fotoSubida = r.url + '&v=' + Date.now(); fijarFoto(codigo, fotoSubida); fotoNueva = null;
         }
         b.textContent = 'Guardando…';
+        if (S.v4) {
+          const pm = Number(f.precioMin.value) || 0, pM = Number(f.precioMay.value) || 0;
+          if (pm !== (p.precio || 0) || pM !== (p.precioMayorista || 0)) {
+            if (pm <= 0 && !confirm('El precio minorista queda en 0: el producto no se va a ver en la tienda. ¿Seguir?')) throw new Error('Revisá el precio.');
+            Object.assign(p, await api('guardarPrecio', { codigo, precios: { precioMinorista: pm, precioMayorista: pM } }));
+          }
+        }
         const nuevo = await api('guardarExtra', { codigo, campos: { oculto: !f.visible.checked, ...(S.v3 ? { sinStock: f.sinStock.checked } : {}), destacado: f.destacado.checked, oferta: f.oferta.value, ofertaHasta: f.ofertaHasta.value, descripcion: f.descripcion.value } });
         Object.assign(p, nuevo); if (fotoSubida) p.foto = fotoSubida; aviso('Guardado ✅ (la tienda se actualiza en un momento)'); cerrar(); render();
       } catch (err) { $('#errExtra').textContent = err.message; b.disabled = false; b.textContent = 'Guardar'; }
