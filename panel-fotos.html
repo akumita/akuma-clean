@@ -47,6 +47,9 @@
     .filtros .inp { flex: 1; min-width: 180px; }
     .chip { border: 1px solid var(--borde); background: var(--card); border-radius: 999px; padding: 8px 12px; font-weight: 600; font-size: 14px; cursor: pointer; }
     .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
+    .rapidos { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; max-width: 240px; }
+    .rapidos .chip { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+    @media (max-width: 520px) { .rapidos { flex-direction: column; align-items: stretch; } .rapidos .chip { font-size: 12px; padding: 6px 8px; } }
     .ficha-cab { display: flex; gap: 14px; align-items: flex-start; margin-bottom: 6px; }
     .ficha-foto { width: 110px; height: 110px; flex: none; border-radius: 14px; overflow: hidden; background: var(--claro); border: 1px solid var(--borde); display: grid; place-items: center; text-align: center; font-size: 28px; }
     .ficha-foto img { width: 100%; height: 100%; object-fit: cover; }
@@ -297,7 +300,8 @@
           <div class="tags">${p.sinStock ? '<span class="tag t-sin">🚫 SIN STOCK</span>' : ''}${p.oculto ? '<span class="tag t-ocu">OCULTO</span>' : ''}${p.destacado ? '<span class="tag t-des">⭐ DESTACADO</span>' : ''}
           ${p.oferta ? `<span class="tag t-of">OFERTA ${fmt(p.oferta)}${p.ofertaVigente ? '' : ' (vencida)'}</span>` : ''}${p.soloMayorista ? '<span class="tag t-may">SOLO MAYORISTA</span>' : ''}
           ${!p.precio ? '<span class="tag t-ocu">No se ve: sin precio</span>' : ''}</div></div>
-        ${S.v3 ? `<button class="chip ${p.sinStock ? 'on' : ''}" data-stock="${esc(p.codigo)}" title="Marcar si hay o no hay stock">${p.sinStock ? 'Sin stock' : 'Hay stock'}</button>` : '<span class="muted">›</span>'}</div>`).join('') || '<p class="muted">Nada para mostrar.</p>'}</div>`;
+        <div class="rapidos"><button class="chip ${p.oculto ? 'on' : ''}" data-visible="${esc(p.codigo)}" title="Mostrar u ocultar en la web">${p.oculto ? '🙈 Oculto' : '👁️ Visible'}</button>
+          ${S.v3 ? `<button class="chip ${p.sinStock ? 'on' : ''}" data-stock="${esc(p.codigo)}" title="Marcar si hay o no hay stock">${p.sinStock ? '🚫 Sin stock' : '✅ Hay stock'}</button>` : ''}</div></div>`).join('') || '<p class="muted">Nada para mostrar.</p>'}</div>`;
     $('#catProd').onchange = e => { S.catProd = e.target.value; render(); };
     $('#qProd').oninput = e => { S.qProd = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#qProd'); i.focus(); i.setSelectionRange(pos, pos); };
   }
@@ -370,12 +374,13 @@
     S.resumen = null;
   }
 
-  async function cambiarStock(codigo, boton) {
+  /** Botones rápidos de la lista de productos: Visible/Oculto y Hay stock/Sin stock. */
+  async function alternar(codigo, campo, boton) {
     const p = S.admin.find(x => x.codigo === codigo);
     boton.disabled = true; boton.textContent = '…';
     try {
-      Object.assign(p, await api('guardarExtra', { codigo, campos: { sinStock: !p.sinStock } }));
-      aviso(p.sinStock ? '🚫 Marcado sin stock' : '✅ Vuelve a estar disponible');
+      Object.assign(p, await api('guardarExtra', { codigo, campos: { [campo]: !p[campo] } }));
+      aviso(campo === 'oculto' ? (p.oculto ? '🙈 Oculto en la web' : '👁️ Visible en la web') : (p.sinStock ? '🚫 Marcado sin stock' : '✅ Vuelve a estar disponible'));
     } catch (err) { aviso(err.message); }
     render();
   }
@@ -596,14 +601,15 @@
 
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-ir],[data-f],[data-fp],[data-fprod],[data-stock],[data-ir-sinfoto],[data-editar],[data-aprobar],[data-rechazar],[data-preparar]');
+    const t = e.target.closest('[data-tab],[data-ir],[data-f],[data-fp],[data-fprod],[data-stock],[data-visible],[data-ir-sinfoto],[data-editar],[data-aprobar],[data-rechazar],[data-preparar]');
     if (t) {
       if (t.dataset.tab) return irA(t.dataset.tab);
       if (t.dataset.ir) return irA(t.dataset.ir);
       if (t.dataset.f) { S.filtro = t.dataset.f; return render(); }
       if (t.dataset.fp) { S.filtroPedidos = t.dataset.fp; return render(); }
       if (t.dataset.fprod) { S.filtroProd = t.dataset.fprod; return render(); }
-      if (t.dataset.stock) return cambiarStock(t.dataset.stock, t);
+      if (t.dataset.stock) return alternar(t.dataset.stock, 'sinStock', t);
+      if (t.dataset.visible) return alternar(t.dataset.visible, 'oculto', t);
       if (t.dataset.irSinfoto !== undefined) { e.preventDefault(); S.filtroProd = 'sinfoto'; S.catProd = ''; return irA('productos'); }
       if (t.dataset.editar) return editarProducto(t.dataset.editar);
       if (t.dataset.aprobar) return resolver(t.dataset.aprobar, true);
