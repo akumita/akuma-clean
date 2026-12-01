@@ -89,6 +89,9 @@
     .precio .etq { display: block; font-size: 10px; font-weight: 800; color: #b7791f; letter-spacing: .5px; }
     .precio s { display: block; font-size: 11px; color: var(--suave); font-weight: 500; }
     .etq-oferta { position: absolute; top: 8px; left: 8px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 900; border-radius: 999px; padding: 3px 9px; letter-spacing: .5px; }
+    .etq-agotado { position: absolute; top: 8px; left: 8px; background: #475569; color: #fff; font-size: 11px; font-weight: 900; border-radius: 999px; padding: 3px 9px; letter-spacing: .5px; }
+    .card:has(.etq-agotado) .foto img { filter: grayscale(1); opacity: .6; }
+    .agotado { font-size: 12px; font-weight: 800; color: #64748b; background: rgba(100,116,139,.15); border-radius: 10px; padding: 6px 8px; white-space: nowrap; }
     .etq-dest { position: absolute; top: 8px; right: 8px; background: #f59e0b; color: #fff; font-size: 12px; border-radius: 999px; padding: 2px 7px; }
     .franja.aviso { background: var(--agua-claro); color: var(--acento); border: 1px solid var(--borde); }
     .franja.cerrada { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
@@ -317,7 +320,7 @@
         precioMin: Number(p.precio) || 0, precioMay: Number(p.precioMay) || 0, minMay: Number(p.minMay) || 0, foto: p.foto || '' };
       o.granel = o.cat === 'A granel';
       const x = (S.extras || {})[o.codigo] || {};
-      o.destacado = !!x.d; o.oferta = Number(x.o) || 0; o.desc = x.t || '';
+      o.destacado = !!x.d; o.oferta = Number(x.o) || 0; o.desc = x.t || ''; o.sinStock = !!x.s;
       o.nombre = nombreLindo(p.nombre);
       o.pres = presentacion(o);
       o.buscar = (o.nombre + ' ' + o.cat + ' ' + o.pres).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
@@ -342,7 +345,7 @@
     S.actualizado = datos.actualizado;
     if (datos.logo) { S.logo = datos.logo; LS.set('ak_logo', datos.logo); }
     pintarLogo();
-    Object.keys(S.carrito).forEach(c => { if (!S.productos.some(p => p.codigo === c)) delete S.carrito[c]; });
+    Object.keys(S.carrito).forEach(c => { if (!S.productos.some(p => p.codigo === c && !p.sinStock)) delete S.carrito[c]; });
     render();
     abrirDesdeEnlace();
   }
@@ -372,10 +375,12 @@
 
   function etiquetasFoto(p) {
     const pct = !S.mayorista && p.oferta ? Math.round((1 - p.oferta / p.precioMin) * 100) : 0;
+    if (p.sinStock) return '<span class="etq-agotado">SIN STOCK</span>';
     return (pct > 0 ? `<span class="etq-oferta">-${pct}%</span>` : '') + (p.destacado ? '<span class="etq-dest" title="Destacado">⭐</span>' : '');
   }
 
   function botonCantidad(p) {
+    if (p.sinStock) return '<span class="agotado">Sin stock</span>';
     const n = S.carrito[p.codigo] || 0;
     return n ? `<div class="stepper"><button data-menos="${esc(p.codigo)}" aria-label="Quitar uno">−</button><span>${n}</span><button data-mas="${esc(p.codigo)}" aria-label="Agregar uno">+</button></div>`
       : `<button class="mas" data-mas="${esc(p.codigo)}" aria-label="Agregar al pedido">+</button>`;
@@ -414,9 +419,9 @@
   function render() {
     renderMenuCats();
     const q = S.q.trim().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-    const lista = S.productos.filter(p => (!S.cat || p.cat === S.cat) && (!q || q.split(/\s+/).every(t => p.buscar.includes(t))));
+    const lista = S.productos.filter(p => (!S.cat || p.cat === S.cat) && (!q || q.split(/\s+/).every(t => p.buscar.includes(t)))).sort((a, b) => a.sinStock - b.sinStock);
     // Destacados y ofertas arriba (solo en la vista general, sin búsqueda ni categoría)
-    const portada = !S.cat && !q ? S.productos.filter(p => p.destacado || (!S.mayorista && p.oferta)) : [];
+    const portada = !S.cat && !q ? S.productos.filter(p => !p.sinStock && (p.destacado || (!S.mayorista && p.oferta))) : [];
     $('#catalogo').innerHTML = !lista.length ? '<p class="vacio">No encontramos productos con esa búsqueda.<br>Escribinos y te ayudamos.</p>'
       : (portada.length ? `<h2 class="seccion">⭐ Destacados y ofertas <small>${portada.length}</small></h2><div class="grilla">${portada.map(cardHtml).join('')}</div>` : '') +
         categorias().filter(c => lista.some(p => p.cat === c)).map(c => {
@@ -441,6 +446,7 @@
 
   // ---------- Carrito y pedido ----------
   function cambiar(codigo, d) {
+    if (d > 0 && (S.productos.find(p => p.codigo === codigo) || {}).sinStock) return aviso('Ese producto está sin stock por ahora');
     const n = Math.max(0, (S.carrito[codigo] || 0) + d);
     if (n) S.carrito[codigo] = n; else delete S.carrito[codigo];
     LS.set('ak_carrito', S.carrito);
@@ -749,7 +755,7 @@
         <div style="margin-top:8px">${precioHtml(p, true)}</div>
         ${p.desc ? `<div class="desc">${esc(p.desc)}</div>` : ''}
         <div class="fila-botones"><button class="b-sec" data-compartir="${esc(p.codigo)}">📲 Compartir</button>
-          ${S.carrito[codigo] ? `<button class="b-prim" data-ir-carrito>Ver pedido (${S.carrito[codigo]})</button>` : `<button class="b-prim" data-mas="${esc(p.codigo)}">Agregar al pedido</button>`}</div>
+          ${p.sinStock ? '<button class="b-prim" disabled>Sin stock por ahora</button>' : S.carrito[codigo] ? `<button class="b-prim" data-ir-carrito>Ver pedido (${S.carrito[codigo]})</button>` : `<button class="b-prim" data-mas="${esc(p.codigo)}">Agregar al pedido</button>`}</div>
       </div>`;
     abrir(fi);
     history.replaceState(null, '', '#p=' + encodeURIComponent(codigo));

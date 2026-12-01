@@ -31,7 +31,7 @@ const H_CUENTAS = ['email', 'clienteId', 'nombre', 'hash', 'salt', 'google', 've
                    'mayorista', 'datosMayorista', 'sesiones'];
 const H_FOTOS = ['codigo', 'url', 'fileId', 'fecha'];
 const H_PEDWEB = ['fecha', 'id', 'numero', 'clienteId', 'nombre', 'email', 'tipoPrecio', 'entrega', 'direccion', 'itemsJSON', 'total', 'notas'];
-const H_EXTRAS = ['codigo', 'oculto', 'destacado', 'oferta', 'ofertaHasta', 'descripcion', 'actualizado'];
+const H_EXTRAS = ['codigo', 'oculto', 'destacado', 'oferta', 'ofertaHasta', 'descripcion', 'actualizado', 'sinStock'];
 const H_WEBCONFIG = ['clave', 'valor'];
 /** Ajustes de la tienda editables desde el panel (hoja WebConfig). */
 const AJUSTES_DEFECTO = { aviso: '', abierta: 'si', mensajeCerrada: 'Por el momento no estamos tomando pedidos online. Escribinos por WhatsApp.',
@@ -44,7 +44,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   return responder_(() => {
     if (p.accion === 'catalogo') return catalogo_(null);
-    if (p.accion === 'ping') return { ok: true, hora: new Date().toISOString(), version: 2 };
+    if (p.accion === 'ping') return { ok: true, hora: new Date().toISOString(), version: 3 };
     throw new Error('Acción no soportada.');
   });
 }
@@ -137,7 +137,7 @@ function catalogo_(cuenta) {
     const x = extras[k];
     if (x) {
       const oferta = ofertaVigente_(x, num_(p.precioMinorista));
-      if (x.destacado || oferta || x.descripcion) extrasVisibles[k] = { d: x.destacado ? 1 : 0, o: oferta || 0, t: x.descripcion || '' };
+      if (x.destacado || oferta || x.descripcion || x.sinStock) extrasVisibles[k] = { d: x.destacado ? 1 : 0, o: oferta || 0, t: x.descripcion || '', s: x.sinStock ? 1 : 0 };
     }
     return fila;
   });
@@ -400,7 +400,7 @@ function crearPedido_(c, ped) {
   (ped.items || []).slice(0, 100).forEach(it => {
     const p = prods[String(it.codigo)];
     const n = Math.min(num_(it.cantidad), 9999);
-    if (!p || n <= 0) return;
+    if (!p || n <= 0 || (extras[clave_(p)] || {}).sinStock) return;
     const oferta = mayorista ? 0 : ofertaVigente_(extras[clave_(p)], num_(p.precioMinorista));
     const precio = mayorista && num_(p.precioMayorista) > 0 ? num_(p.precioMayorista) : (oferta || num_(p.precioMinorista));
     items.push({ productoId: String(p.id), nombre: String(p.nombre), presentacion: String(p.presentacion || ''), unidad: String(p.unidad || 'u'),
@@ -615,7 +615,7 @@ function mapaExtras_() {
     head.forEach((h, i) => { o[h] = r[i]; });
     if (!o.codigo) return;
     m[String(o.codigo)] = { oculto: esSi_(o.oculto), destacado: esSi_(o.destacado), oferta: num_(o.oferta),
-                            ofertaHasta: o.ofertaHasta ? new Date(o.ofertaHasta) : null, descripcion: String(o.descripcion || '') };
+                            ofertaHasta: o.ofertaHasta ? new Date(o.ofertaHasta) : null, descripcion: String(o.descripcion || ''), sinStock: esSi_(o.sinStock) };
   });
   return m;
 }
@@ -637,7 +637,7 @@ function productosAdmin_() {
              foto: fotos[k] || '', soloMayorista: CONFIG.CATEGORIAS_SOLO_MAYORISTA.indexOf(String(p.categoria).toUpperCase()) >= 0,
              oculto: !!x.oculto, destacado: !!x.destacado, oferta: x.oferta || 0,
              ofertaHasta: x.ofertaHasta && !isNaN(x.ofertaHasta) ? Utilities.formatDate(x.ofertaHasta, Session.getScriptTimeZone(), 'yyyy-MM-dd') : '',
-             ofertaVigente: !!ofertaVigente_(x, num_(p.precioMinorista)), descripcion: x.descripcion || '' };
+             ofertaVigente: !!ofertaVigente_(x, num_(p.precioMinorista)), descripcion: x.descripcion || '', sinStock: !!x.sinStock };
   });
 }
 
@@ -656,6 +656,7 @@ function guardarExtra_(codigo, campos) {
     const nuevo = Object.assign({ codigo }, actual);
     if ('oculto' in campos) nuevo.oculto = campos.oculto ? 'si' : '';
     if ('destacado' in campos) nuevo.destacado = campos.destacado ? 'si' : '';
+    if ('sinStock' in campos) nuevo.sinStock = campos.sinStock ? 'si' : '';
     if ('oferta' in campos) nuevo.oferta = num_(campos.oferta) > 0 ? num_(campos.oferta) : '';
     if ('ofertaHasta' in campos) nuevo.ofertaHasta = campos.ofertaHasta ? new Date(String(campos.ofertaHasta) + 'T12:00:00') : '';
     if ('descripcion' in campos) nuevo.descripcion = limpiar_(campos.descripcion, 600);
