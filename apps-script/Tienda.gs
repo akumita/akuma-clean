@@ -44,7 +44,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   return responder_(() => {
     if (p.accion === 'catalogo') return catalogo_(null);
-    if (p.accion === 'ping') return { ok: true, hora: new Date().toISOString(), version: 4 };
+    if (p.accion === 'ping') return { ok: true, hora: new Date().toISOString(), version: 5 };
     throw new Error('Acción no soportada.');
   });
 }
@@ -82,6 +82,7 @@ function doPost(e) {
       case 'productosAdmin':  auth_(b.token); return productosAdmin_();
       case 'guardarExtra':    auth_(b.token); return guardarExtra_(b.codigo, b.campos);
       case 'guardarPrecio':   auth_(b.token); return guardarPrecio_(b.codigo, b.precios);
+      case 'guardarExtrasLote': auth_(b.token); return guardarExtrasLote_(b.codigos, b.campos);
       case 'ajustes':         auth_(b.token); return ajustes_();
       case 'guardarAjustes':  auth_(b.token); return guardarAjustes_(b.ajustes);
       default: throw new Error('Acción no soportada.');
@@ -690,6 +691,33 @@ function guardarPrecio_(codigo, precios) {
   });
   CacheService.getScriptCache().removeAll(['catalogo_may', 'catalogo_min']);
   return productosAdmin_().find(p => p.codigo === codigo);
+}
+
+/** Oculta/muestra o marca sin stock/con stock varios productos de una vez (hoja propia WebExtras). */
+function guardarExtrasLote_(codigos, campos) {
+  codigos = [...new Set((codigos || []).map(c => String(c).trim()).filter(Boolean))].slice(0, 500);
+  campos = campos || {};
+  const cambios = {};
+  ['oculto', 'sinStock'].forEach(k => { if (k in campos) cambios[k] = campos[k] ? 'si' : ''; });
+  if (!codigos.length || !Object.keys(cambios).length) throw new Error('Elegí productos y una acción.');
+  conLock_(() => {
+    const sh = hojaPropia_('WebExtras', H_EXTRAS);
+    const head = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
+    const vals = sh.getDataRange().getValues().map(r => head.map((_, j) => r[j] === undefined ? '' : r[j]));
+    const filaDe = {};
+    for (let i = 1; i < vals.length; i++) filaDe[String(vals[i][0])] = i;
+    const nuevas = [];
+    codigos.forEach(c => {
+      let r;
+      if (c in filaDe) r = vals[filaDe[c]]; else { r = head.map(() => ''); r[head.indexOf('codigo')] = c; nuevas.push(r); }
+      Object.keys(cambios).forEach(k => { const j = head.indexOf(k); if (j >= 0) r[j] = cambios[k]; });
+      const ja = head.indexOf('actualizado'); if (ja >= 0) r[ja] = new Date();
+    });
+    if (vals.length > 1) sh.getRange(2, 1, vals.length - 1, head.length).setValues(vals.slice(1));
+    if (nuevas.length) sh.getRange(sh.getLastRow() + 1, 1, nuevas.length, head.length).setValues(nuevas);
+  });
+  CacheService.getScriptCache().removeAll(['catalogo_may', 'catalogo_min']);
+  return productosAdmin_();
 }
 // ---------- Ajustes de la tienda (hoja propia WebConfig) ----------
 function ajustes_() {

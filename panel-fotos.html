@@ -49,6 +49,11 @@
     .chip.on { background: var(--azul); color: #fff; border-color: var(--azul); }
     .precios { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .precios .lbl { display: block; margin: 0 0 4px; }
+    .barra-sel { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+    .barra-sel .todos { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+    .barra-sel .acciones { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+    .fila-prod .chk { width: 20px; height: 20px; flex: none; pointer-events: none; }
+    .fila-prod.marcada { background: rgba(29,106,158,.12); border-radius: 10px; }
     .rapidos { display: flex; gap: 6px; flex: none; flex-wrap: wrap; justify-content: flex-end; max-width: 240px; }
     .rapidos .chip { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
     @media (max-width: 520px) { .rapidos { flex-direction: column; align-items: stretch; } .rapidos .chip { font-size: 12px; padding: 6px 8px; } }
@@ -134,7 +139,7 @@
   const fmt = n => new Intl.NumberFormat(A.locale, { style: 'currency', currency: A.moneda, maximumFractionDigits: 0 }).format(n || 0);
   const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} } };
   const S = { token: ls.get('ak_fotos_token'), tab: ls.get('ak_panel_tab') || 'inicio', v2: false,
-    resumen: null, pedidos: null, diasPedidos: 30, filtroPedidos: 'activos', admin: null, filtroProd: 'todos', qProd: '', catProd: '',
+    resumen: null, pedidos: null, diasPedidos: 30, filtroPedidos: 'activos', admin: null, filtroProd: 'todos', qProd: '', catProd: '', modoSel: false, sel: new Set(),
     productos: [], logo: '', logoDatos: null, solicitudes: null, filtro: 'sin', q: '', actual: null, ajustes: null };
   const TAM = 1000;
   const urlTienda = () => new URL('./', location.href).href;
@@ -169,7 +174,7 @@
 
   async function cargar() {
     $('#app').innerHTML = '<p class="muted">Cargando…</p>';
-    try { const j = await (await fetch(A.api + '?accion=ping', { cache: 'no-store' })).json(); S.v2 = !!(j.ok && j.data.version >= 2); S.v3 = !!(j.ok && j.data.version >= 3); S.v4 = !!(j.ok && j.data.version >= 4); } catch (e) {}
+    try { const j = await (await fetch(A.api + '?accion=ping', { cache: 'no-store' })).json(); S.v2 = !!(j.ok && j.data.version >= 2); S.v3 = !!(j.ok && j.data.version >= 3); S.v4 = !!(j.ok && j.data.version >= 4); S.v5 = !!(j.ok && j.data.version >= 5); } catch (e) {}
     const r = await api('productos');
     S.productos = r.productos || r;
     S.logo = r.logo || '';
@@ -289,20 +294,28 @@
     const lista = enCat.filter(p => (!q || (p.nombre + ' ' + p.codigo).toLowerCase().includes(q)) && pasa(p, f));
     const n = k => enCat.filter(p => pasa(p, k)).length;
     const cats = [...new Set(S.admin.map(p => p.categoria))].sort();
+    S._listaProd = lista.map(p => p.codigo);
+    const ms = S.modoSel, nSel = S.sel.size, todosSel = lista.length && lista.every(p => S.sel.has(p.codigo));
     $('#app').innerHTML = tabs + `
       <div class="tarjeta muted" style="font-size:14px">Tocá un producto para cambiar su <b>precio</b> (se actualiza también en tu superadmin), su <b>foto</b>, <b>qué se ve en la web</b>, qué está <b>sin stock</b>, <b>destacados</b>, <b>ofertas</b> y <b>descripciones</b>. Filtrá por categoría para editar más rápido.</div>
       <div class="filtros"><select class="inp" id="catProd" aria-label="Categoría"><option value="">📂 Todas las categorías (${S.admin.length})</option>
           ${cats.map(c => `<option value="${esc(c)}" ${c === cat ? 'selected' : ''}>${esc(c)} (${S.admin.filter(p => p.categoria === c).length})</option>`).join('')}</select>
-        <input class="inp" id="qProd" placeholder="Buscar producto…" value="${esc(S.qProd)}"></div>
+        <input class="inp" id="qProd" placeholder="Buscar producto…" value="${esc(S.qProd)}">
+        ${S.v5 ? `<button class="chip ${ms ? 'on' : ''}" data-modosel>${ms ? '✖️ Terminar selección' : '☑️ Seleccionar varios'}</button>` : ''}</div>
       <div class="filtros">${['todos', 'sinstock', 'destacados', 'ofertas', 'ocultos', 'sinfoto', 'sinprecio'].map(k => `<button class="chip ${f === k ? 'on' : ''}" data-fprod="${k}">${{ todos: 'Todos', sinstock: '🚫 Sin stock', destacados: '⭐ Destacados', ofertas: '🏷️ Ofertas', ocultos: '🙈 Ocultos', sinfoto: '📷 Sin foto', sinprecio: 'Sin precio' }[k]} (${n(k)})</button>`).join('')}</div>
       ${S.v3 ? '' : '<div class="tarjeta" style="font-size:14px">⚠️ Para usar <b>Sin stock</b> falta actualizar el conector de la tienda (pegar el nuevo Tienda.gs y hacer Nueva versión).</div>'}
-      <div class="tarjeta" style="padding:6px 14px">${lista.map(p => `<div class="fila-prod" data-editar="${esc(p.codigo)}" style="cursor:pointer">
+      ${ms ? `<div class="tarjeta barra-sel"><label class="todos"><input type="checkbox" data-seltodos ${todosSel ? 'checked' : ''}> Todos los de la lista (${lista.length})</label>
+        <b>${nSel} seleccionado${nSel === 1 ? '' : 's'}</b>
+        <div class="acciones"><button class="btn chico" data-lote="oculto:1" ${nSel ? '' : 'disabled'}>🙈 Ocultar</button><button class="btn chico sec" data-lote="oculto:0" ${nSel ? '' : 'disabled'}>👁️ Mostrar</button>
+          <button class="btn chico" data-lote="sinStock:1" ${nSel ? '' : 'disabled'}>🚫 Sin stock</button><button class="btn chico sec" data-lote="sinStock:0" ${nSel ? '' : 'disabled'}>✅ Hay stock</button></div></div>` : ''}
+      <div class="tarjeta" style="padding:6px 14px">${lista.map(p => `<div class="fila-prod ${ms && S.sel.has(p.codigo) ? 'marcada' : ''}" ${ms ? `data-sel="${esc(p.codigo)}"` : `data-editar="${esc(p.codigo)}"`} style="cursor:pointer">
+        ${ms ? `<input type="checkbox" class="chk" tabindex="-1" ${S.sel.has(p.codigo) ? 'checked' : ''}>` : ''}
         ${p.foto ? `<img src="${esc(p.foto)}" alt="" loading="lazy">` : '<div class="mini">📷</div>'}
         <div class="d"><b>${esc(p.nombre)}</b><br><small>${esc(p.categoria)} · ${p.precio ? fmt(p.precio) : 'sin precio'}${p.precioMayorista ? ' · may. ' + fmt(p.precioMayorista) : ''}</small>
           <div class="tags">${p.sinStock ? '<span class="tag t-sin">🚫 SIN STOCK</span>' : ''}${p.oculto ? '<span class="tag t-ocu">OCULTO</span>' : ''}${p.destacado ? '<span class="tag t-des">⭐ DESTACADO</span>' : ''}
           ${p.oferta ? `<span class="tag t-of">OFERTA ${fmt(p.oferta)}${p.ofertaVigente ? '' : ' (vencida)'}</span>` : ''}${p.soloMayorista ? '<span class="tag t-may">SOLO MAYORISTA</span>' : ''}
           ${!p.precio ? '<span class="tag t-ocu">No se ve: sin precio</span>' : ''}</div></div>
-        <div class="rapidos"><button class="chip ${p.oculto ? 'on' : ''}" data-visible="${esc(p.codigo)}" title="Mostrar u ocultar en la web">${p.oculto ? '🙈 Oculto' : '👁️ Visible'}</button>
+        <div class="rapidos" ${ms ? 'hidden' : ''}><button class="chip ${p.oculto ? 'on' : ''}" data-visible="${esc(p.codigo)}" title="Mostrar u ocultar en la web">${p.oculto ? '🙈 Oculto' : '👁️ Visible'}</button>
           ${S.v3 ? `<button class="chip ${p.sinStock ? 'on' : ''}" data-stock="${esc(p.codigo)}" title="Marcar si hay o no hay stock">${p.sinStock ? '🚫 Sin stock' : '✅ Hay stock'}</button>` : ''}</div></div>`).join('') || '<p class="muted">Nada para mostrar.</p>'}</div>`;
     $('#catProd').onchange = e => { S.catProd = e.target.value; render(); };
     $('#qProd').oninput = e => { S.qProd = e.target.value; const pos = e.target.selectionStart; render(); const i = $('#qProd'); i.focus(); i.setSelectionRange(pos, pos); };
@@ -384,6 +397,24 @@
   function fijarFoto(codigo, url) {
     [S.admin || [], S.productos || []].forEach(l => { const x = l.find(q => q.codigo === codigo); if (x) x.foto = url; });
     S.resumen = null;
+  }
+
+  /** Acción sobre todos los productos seleccionados (ej. "oculto:1", "sinStock:0"). */
+  async function aplicarLote(accion, boton) {
+    const [campo, val] = accion.split(':');
+    const codigos = [...S.sel];
+    if (!codigos.length) return;
+    const textos = { 'oculto:1': 'ocultar en la web', 'oculto:0': 'mostrar en la web', 'sinStock:1': 'marcar sin stock', 'sinStock:0': 'marcar con stock' };
+    if (!confirm(`¿${textos[accion].replace(/^./, c => c.toUpperCase())} ${codigos.length} producto${codigos.length === 1 ? '' : 's'}?`)) return;
+    document.querySelectorAll('[data-lote]').forEach(b => { b.disabled = true; }); boton.textContent = 'Guardando…';
+    try {
+      const nuevos = await api('guardarExtrasLote', { codigos, campos: { [campo]: val === '1' } });
+      const fotos = {}; S.admin.forEach(p => { fotos[p.codigo] = p.foto; });
+      S.admin = nuevos.map(p => Object.assign(p, fotos[p.codigo] && !p.foto ? { foto: fotos[p.codigo] } : {}));
+      aviso(`✅ Listo: ${codigos.length} producto${codigos.length === 1 ? '' : 's'}`);
+      S.sel.clear(); S.modoSel = false;
+    } catch (err) { aviso(err.message); }
+    render();
   }
 
   /** Botones rápidos de la lista de productos: Visible/Oculto y Hay stock/Sin stock. */
@@ -613,13 +644,17 @@
 
   // ---------- Eventos ----------
   document.addEventListener('click', e => {
-    const t = e.target.closest('[data-tab],[data-ir],[data-f],[data-fp],[data-fprod],[data-stock],[data-visible],[data-ir-sinfoto],[data-editar],[data-aprobar],[data-rechazar],[data-preparar]');
+    const t = e.target.closest('[data-tab],[data-ir],[data-f],[data-fp],[data-fprod],[data-stock],[data-visible],[data-modosel],[data-sel],[data-seltodos],[data-lote],[data-ir-sinfoto],[data-editar],[data-aprobar],[data-rechazar],[data-preparar]');
     if (t) {
       if (t.dataset.tab) return irA(t.dataset.tab);
       if (t.dataset.ir) return irA(t.dataset.ir);
       if (t.dataset.f) { S.filtro = t.dataset.f; return render(); }
       if (t.dataset.fp) { S.filtroPedidos = t.dataset.fp; return render(); }
       if (t.dataset.fprod) { S.filtroProd = t.dataset.fprod; return render(); }
+      if (t.dataset.modosel !== undefined) { S.modoSel = !S.modoSel; S.sel.clear(); return render(); }
+      if (t.dataset.sel) { e.preventDefault(); S.sel.has(t.dataset.sel) ? S.sel.delete(t.dataset.sel) : S.sel.add(t.dataset.sel); return render(); }
+      if (t.dataset.seltodos !== undefined) { const todos = S._listaProd.every(c => S.sel.has(c)); S._listaProd.forEach(c => todos ? S.sel.delete(c) : S.sel.add(c)); return render(); }
+      if (t.dataset.lote) return aplicarLote(t.dataset.lote, t);
       if (t.dataset.stock) return alternar(t.dataset.stock, 'sinStock', t);
       if (t.dataset.visible) return alternar(t.dataset.visible, 'oculto', t);
       if (t.dataset.irSinfoto !== undefined) { e.preventDefault(); S.filtroProd = 'sinfoto'; S.catProd = ''; return irA('productos'); }
